@@ -100,25 +100,34 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 </section>
 </main>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://qgoqvfvptowcvgmasjqw.supabase.co";
+const SUPABASE_KEY="sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const navButtons=document.querySelectorAll('.nav button');
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
 navButtons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-function loadServices(){
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadServices(){
  const grid=document.getElementById('serviceGrid');
- let items=[];
- try{items=JSON.parse(localStorage.getItem('dpp_admin_services')||'[]')}catch(e){}
- items=items.filter(s=>s.enabled!==false);
- if(!items.length){grid.innerHTML='<div class="empty">अभी Admin Panel से कोई चालू Service उपलब्ध नहीं है।</div>';return;}
- grid.innerHTML=items.map(s=>{
-  const name=String(s.name||'Service').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const desc=String(s.description||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const icon=String(s.icon||'📄').replace(/[<>&"']/g,'');
-  const link=String(s.link||s.formLink||'');
-  return `<article class="service"><div class="ico">${icon}</div><h4>${name}</h4><p>${desc||'Service details'}</p><button class="btn" ${link?'':'disabled style="opacity:.5"'} onclick='openService(${JSON.stringify(link)})'>Open Service</button></article>`;
+ grid.innerHTML='<div class="empty">Services लोड हो रही हैं...</div>';
+ const {data,error}=await sb.from('portal_services').select('id,name,icon,description,form_url,enabled,sort_order').eq('enabled',true).order('sort_order',{ascending:true});
+ if(error){grid.innerHTML='<div class="empty">Services लोड नहीं हुईं: '+escapeHtml(error.message)+'</div>';return;}
+ if(!data||!data.length){grid.innerHTML='<div class="empty">अभी Admin Panel से कोई चालू Service उपलब्ध नहीं है।</div>';return;}
+ grid.innerHTML=data.map(s=>{
+  const name=escapeHtml(s.name||'Service');
+  const desc=escapeHtml(s.description||'Service details');
+  const icon=escapeHtml(s.icon||'📄');
+  const link=String(s.form_url||'');
+  const safeLink=/^https?:\/\//i.test(link)?link:'';
+  return '<article class="service"><div class="ico">'+icon+'</div><h4>'+name+'</h4><p>'+desc+'</p><button class="btn" '+(safeLink?'':'disabled style="opacity:.5"')+' data-service-url="'+escapeHtml(safeLink)+'">Open Service</button></article>';
  }).join('');
+ grid.querySelectorAll('button[data-service-url]').forEach(button=>button.addEventListener('click',()=>{
+  const url=button.getAttribute('data-service-url');
+  if(url)window.open(url,'_blank','noopener,noreferrer');
+ }));
 }
-function openService(link){if(!link){alert('इस Service का Form Link अभी Admin ने सेट नहीं किया है।');return;}if(!/^https?:\/\//i.test(link)){alert('Service Form Link सही URL नहीं है।');return;}window.open(link,'_blank','noopener');}
 loadServices();
 </script>
 </body>
