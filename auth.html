@@ -15,7 +15,6 @@
 .field{margin-bottom:14px}label{display:block;font-size:13px;font-weight:bold;color:#263b59;margin-bottom:7px}input{width:100%;height:50px;padding:0 14px;border:1px solid #d5deeb;border-radius:11px;font-size:15px;outline:none}input:focus{border-color:#1472e7;box-shadow:0 0 0 3px #1472e71b}
 .submit{width:100%;height:52px;border:0;border-radius:11px;background:linear-gradient(90deg,#0756c5,#1478e9);color:white;font-size:16px;font-weight:bold;cursor:pointer}.submit:disabled{opacity:.6}
 .forgot{text-align:right;margin:0 2px 17px;font-size:13px}.forgot a{color:#075bd0;text-decoration:none;font-weight:600}
-.otp-btn{width:100%;height:49px;margin-top:12px;border:1px solid #176cda;border-radius:11px;background:white;color:#0757bd;font-weight:bold;font-size:15px}.divider{display:flex;align-items:center;gap:12px;color:#8793a6;font-size:12px;margin:17px 0}.divider:before,.divider:after{content:"";height:1px;background:#e1e7f0;flex:1}
 #message{display:none;margin-top:14px;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.5}.success{display:block!important;background:#e9f8ef;color:#176b39}.error{display:block!important;background:#fff0f0;color:#b42318}
 .back{text-align:center;margin-top:20px}.back a{color:#075bd0;text-decoration:none;font-size:13px}.note{text-align:center;color:#8491a4;font-size:11px;line-height:1.5;margin-top:18px}[hidden]{display:none!important}
 @media(max-width:420px){body{padding:0;background:#fff}.container{min-height:100vh;border:0;border-radius:0;box-shadow:none;padding:24px 22px}}
@@ -54,12 +53,9 @@
    <input id="password" type="password" minlength="6"
     autocomplete="current-password" required placeholder="कम से कम 6 अक्षर">
   </div>
-  <div class="field" id="otpField" hidden><label for="otp">ईमेल पर आया OTP</label><input id="otp" type="text" inputmode="numeric" maxlength="8" placeholder="OTP कोड दर्ज करें"></div>
 
   <button class="submit" id="submitButton" type="submit">Login करें</button>
   <p class="forgot" id="forgotWrap"><a href="#" id="forgotPassword">Forgot Password?</a></p>
-  <div class="divider" id="otpDivider">OR</div>
-  <button class="otp-btn" id="otpButton" type="button">▣ &nbsp; Login with OTP</button>
  </form>
 
  <div id="message" role="status" aria-live="polite"></div>
@@ -96,8 +92,6 @@ const message = document.getElementById("message");
 const forgotWrap = document.getElementById("forgotWrap");
 const forgotPassword = document.getElementById("forgotPassword");
 let mode = "login";
-let otpSent = false;
-const otp = document.getElementById("otp");
 
 function showMessage(text,type) {
  message.textContent = text;
@@ -113,10 +107,6 @@ function setMode(value) {
  fullName.required = registering;
  mobile.required = registering;
  forgotWrap.hidden = registering;
- document.getElementById("otpButton").hidden = registering;
- document.getElementById("otpDivider").hidden = registering;
- document.getElementById("otpField").hidden = true;
- otpSent = false;
 
  password.autocomplete = registering
   ? "new-password" : "current-password";
@@ -146,19 +136,6 @@ function getClient() {
  );
 }
 
-document.getElementById("otpButton").addEventListener("click",async() => {
- const userEmail=email.value.trim();
- if(!userEmail){showMessage("OTP पाने के लिए पहले ईमेल पता लिखें।","error");email.focus();return;}
- try{
-  const client=getClient();showMessage("आपके ईमेल पर OTP भेजा जा रहा है...","success");
-  const {error}=await client.auth.signInWithOtp({email:userEmail,options:{shouldCreateUser:false}});
-  if(error)throw error;
-  otpSent=true;document.getElementById("otpField").hidden=false;
-  password.required=false;password.disabled=true;otp.required=true;
-  submitButton.textContent="VERIFY OTP";
-  showMessage("ईमेल पर आया OTP दर्ज करके VERIFY OTP दबाएँ।","success");
- }catch(error){showMessage(error.message||"OTP भेजने में समस्या हुई।","error");}
-});
 
 forgotPassword.addEventListener("click",async(event) => {
  event.preventDefault();
@@ -236,10 +213,6 @@ form.addEventListener("submit",async(event) => {
     );
    }
 
-  } else if (otpSent) {
-   const {data,error}=await client.auth.verifyOtp({email:userEmail,token:otp.value.trim(),type:"email"});
-   if(error)throw error;
-   if(data.session){showMessage("OTP Login सफल!","success");window.location.assign("customer.html");}
   } else {
    const {data,error} = await client.auth.signInWithPassword({
     email:userEmail,
@@ -257,7 +230,7 @@ form.addEventListener("submit",async(event) => {
   showMessage(error.message || "कुछ गलती हुई। दोबारा कोशिश करें।","error");
  } finally {
   submitButton.disabled = false;
-  submitButton.textContent = mode === "register" ? "Register करें" : (otpSent ? "VERIFY OTP" : "LOGIN");
+  submitButton.textContent = mode === "register" ? "Register करें" : "Login करें";
  }
 });
 
