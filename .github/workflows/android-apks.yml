@@ -1,4 +1,4 @@
-name: Build Retailer and Admin Android APKs
+name: Build and Publish Retailer and Admin Android APKs
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       - ".github/workflows/android-apks.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,7 +32,7 @@ jobs:
         working-directory: android
         run: gradle --no-daemon assembleRetailerDebug assembleAdminDebug
 
-      - name: Upload APK files
+      - name: Upload APK files as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: document-print-portal-android-apks
@@ -41,3 +41,17 @@ jobs:
             android/app/build/outputs/apk/admin/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish public APK downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dpp-android-${{ github.run_number }}
+          name: DPP Android Apps Build ${{ github.run_number }}
+          body: |
+            Official Android installers for Document Print Portal.
+            Retailer and Admin apps are separate installations.
+            Install only if you trust this publisher. Android may show an unknown-app or Play Protect warning.
+          files: |
+            android/app/build/outputs/apk/retailer/debug/*.apk
+            android/app/build/outputs/apk/admin/debug/*.apk
+          fail_on_unmatched_files: true
