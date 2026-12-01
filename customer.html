@@ -83,7 +83,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
  </form>
  <div id="walletMessage" class="notice" style="margin-top:14px" role="status">Admin भुगतान verify करने के बाद Points जोड़ेंगे।</div>
 </div>
-<div class="panel"><h3>Wallet Recharge History</h3><div id="walletHistory" class="empty">History लोड हो रही है...</div></div>
+<div class="panel"><h3>Wallet Transaction History</h3><p>Wallet में जमा और खर्च हुए सभी Points का रिकॉर्ड।</p><div id="walletTransactionHistory" class="empty">Transaction History लोड हो रही है...</div></div>
+<div class="panel"><h3>Wallet Recharge Requests</h3><div id="walletHistory" class="empty">Recharge History लोड हो रही है...</div></div>
 </section>
 <section class="page" id="profile"><h2 class="section-title">My Profile</h2><div class="panel"><div class="profile-grid">
 <div class="field"><label>पूरा नाम</label><input id="profileName" readonly></div>
@@ -169,18 +170,27 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
  window.location.href="auth.html";
 });
 async function loadWallet(){
- const balance=document.getElementById("walletBalance"),qrBox=document.getElementById("walletQrBox"),history=document.getElementById("walletHistory");
+ const balance=document.getElementById("walletBalance"),qrBox=document.getElementById("walletQrBox"),history=document.getElementById("walletHistory"),transactionHistory=document.getElementById("walletTransactionHistory");
  const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user)return;
- const [wallet,settings,topups]=await Promise.all([
+ const [wallet,settings,topups,transactions]=await Promise.all([
   supabaseClient.from("wallet_accounts").select("balance_points").eq("user_id",user.id).maybeSingle(),
   supabaseClient.from("wallet_settings").select("qr_public_url,upi_id").eq("id",true).maybeSingle(),
-  supabaseClient.from("wallet_topups").select("amount,utr,status,points_to_credit,created_at,admin_note").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50)
+  supabaseClient.from("wallet_topups").select("amount,utr,status,points_to_credit,created_at,admin_note").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50),
+  supabaseClient.from("wallet_transactions").select("points,transaction_type,description,reference_id,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100)
  ]);
  if(wallet.error){balance.textContent="—";document.getElementById("walletMessage").textContent="Wallet SQL setup चलाएँ: "+wallet.error.message;}else balance.textContent=Number(wallet.data?.balance_points||0).toLocaleString("en-IN");
  const setting=settings.data;
  const qrUrl=setting?.qr_public_url||DEFAULT_WALLET_QR,upiId=setting?.upi_id||DEFAULT_WALLET_UPI;
  qrBox.innerHTML='<img src="'+qrUrl+'" alt="PhonePe Payment QR" style="width:min(300px,100%);height:auto;object-fit:contain"><p><b>UPI ID:</b> '+escapeHtml(upiId)+'</p><p><b>QR Name:</b> MANISH KUMAR</p>';
- if(topups.error){history.textContent="History Error: "+topups.error.message;return;}
+ if(transactions.error){transactionHistory.textContent="Transaction History Error: "+transactions.error.message;}
+ else{
+  const txRows=transactions.data||[];
+  transactionHistory.innerHTML=txRows.length?'<div style="overflow-x:auto"><table><tr><th>तारीख</th><th>विवरण</th><th>प्रकार</th><th>Points</th></tr>'+txRows.map(x=>{
+   const credit=x.transaction_type==="credit";
+   return '<tr><td>'+new Date(x.created_at).toLocaleString("hi-IN")+'</td><td>'+escapeHtml(x.description||"Wallet Transaction")+'</td><td style="font-weight:bold;color:'+(credit?'#07834b':'#c0392b')+'">'+(credit?'जमा':'खर्च')+'</td><td style="font-weight:bold;color:'+(credit?'#07834b':'#c0392b')+'">'+(credit?'+':'−')+Number(x.points||0).toLocaleString("en-IN")+'</td></tr>';
+  }).join("")+'</table></div>':'अभी कोई Points Transaction नहीं है।';
+ }
+ if(topups.error){history.textContent="Recharge History Error: "+topups.error.message;return;}
  const rows=topups.data||[];
  history.innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>राशि</th><th>UTR</th><th>Status</th><th>Points</th><th>Date</th></tr>'+rows.map(x=>'<tr><td>₹'+escapeHtml(x.amount)+'</td><td>'+escapeHtml(x.utr)+'</td><td>'+escapeHtml(x.status)+'</td><td>'+escapeHtml(x.points_to_credit||0)+'</td><td>'+new Date(x.created_at).toLocaleDateString("hi-IN")+'</td></tr>').join("")+'</table></div>':'अभी कोई Wallet Recharge नहीं है।';
 }
