@@ -1,174 +1,342 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071b49"><title>Admin Panel | Document Print Portal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel - Document Print Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,"Noto Sans Devanagari",sans-serif}
-:root{--navy:#071b49;--blue:#0d438f;--light:#e9f1ff;--muted:#78869c;--line:#edf0f6}
-.topbar{height:66px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:20}
-.brand{font-size:17px;font-weight:800}.top-right{display:flex;align-items:center;gap:14px;font-size:13px}.admin-pill{background:#183b78;padding:8px 12px;border-radius:20px}
-.logout{border:0;background:#e74c3c;color:#fff;padding:10px 14px;border-radius:7px;font-weight:700;cursor:pointer}
-.layout{display:flex;min-height:calc(100vh - 66px)}.sidebar{width:245px;background:#fff;padding:20px 13px;box-shadow:2px 0 12px #10234a0d;flex-shrink:0}
-.side-label{font-size:11px;color:#98a2b3;font-weight:800;padding:12px 12px 8px;letter-spacing:1px}
-.nav{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;padding:12px;border-radius:8px;margin:2px 0;color:#34445f;font-size:14px;cursor:pointer}
-.nav:hover,.nav.active{background:#e9f1ff;color:#10418c;font-weight:700}.nav .ico{width:20px;text-align:center;font-size:17px}
-.main{flex:1;min-width:0;padding:25px}.page{display:none}.page.active{display:block}
-.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.page-head h1{font-size:23px;margin:0;color:#15284a}.sub{color:var(--muted);font-size:13px;margin-top:6px}
-.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#e9f1ff;color:#10418c}.btn.danger{background:#fff0ef;color:#bd3027}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat,.panel{background:#fff;border-radius:12px;box-shadow:0 3px 12px #10234a0a;border:1px solid #edf0f6}
-.stat{padding:18px}.stat-top{color:#78869c;font-size:13px}.stat h2{font-size:26px;margin:12px 0 4px;color:#103c80}.stat small{color:#8793a8;font-size:12px}
-.panel{padding:19px;min-width:0}.panel h3{font-size:16px;margin:0 0 15px}.muted{color:var(--muted);font-size:13px}
-.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}.status.on{background:#e7f8ef;color:#18794e}.status.off{background:#fff0ef;color:#b42318}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.service-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
-.service-name{font-weight:700;font-size:14px}.service-desc{font-size:12px;color:#8793a8;margin-top:4px;overflow-wrap:anywhere}
-.service-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.notice{padding:13px;background:#fff6df;color:#815b0a;border-radius:8px;font-size:12px;line-height:1.5;margin-bottom:15px}
-.empty{text-align:center;color:#8793a8;padding:30px;font-size:13px}
-.modal-backdrop{display:none;position:fixed;inset:0;background:#071b4980;z-index:50;align-items:center;justify-content:center;padding:15px}.modal-backdrop.show{display:flex}
-.modal{background:#fff;border-radius:13px;padding:21px;width:min(520px,100%);max-height:90vh;overflow:auto}.modal h3{margin:0 0 16px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}.field input{width:100%;padding:11px;border:1px solid #d5dce8;border-radius:7px;font-size:13px}.field.full{grid-column:1/-1}
-.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}
-.switch{width:42px;height:23px;appearance:none;background:#cbd5e1;border-radius:20px;position:relative;cursor:pointer;vertical-align:middle}.switch:checked{background:#16834b}.switch:before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch:checked:before{left:22px}
-#authMessage{margin:18px;padding:16px;background:#fff;border-radius:10px;color:#34445f}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.sidebar{width:215px}}
-@media(max-width:700px){.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:8px;gap:4px}.side-label{display:none}.nav{white-space:nowrap;width:auto;flex-shrink:0;padding:10px}.main{padding:15px}.topbar{padding:0 13px}.brand{font-size:14px}.admin-pill{display:none}.page-head h1{font-size:20px}}
-@media(max-width:420px){.grid{gap:9px}.stat{padding:13px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.page-head{align-items:flex-start;flex-direction:column}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#10234d}
+button,input{font:inherit}
+button{cursor:pointer}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#06275d,#1267e8)}
+.login-card{background:white;padding:30px;border-radius:14px;width:100%;max-width:410px;box-shadow:0 8px 35px #10234d30}
+.login-card h2{text-align:center;color:#073477;font-size:21px}
+.login-card p{text-align:center;color:#71809c}
+.login-card input{width:100%;padding:13px;margin:9px 0;border:1px solid #ccd5e4;border-radius:7px}
+.primary{background:#0865e9;color:white;border:0;border-radius:7px;padding:12px 18px}
+.login-card .primary{width:100%;margin-top:12px}
+.link{color:#0865e9;cursor:pointer;text-align:center;margin-top:16px}
+#app{display:none}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:264px;background:#06285f;color:white;overflow-y:auto;z-index:10}
+.brand{padding:22px 18px;border-bottom:1px solid #ffffff22;font-weight:bold;font-size:19px}
+.brand small{display:block;font-size:12px;margin-top:5px;font-weight:normal}
+.menu-label{padding:20px 20px 8px;color:#a9c1e7;font-size:11px}
+.nav{display:block;width:calc(100% - 20px);margin:4px 10px;padding:13px 15px;border:0;border-radius:7px;text-align:left;background:transparent;color:white;font-size:14px}
+.nav:hover,.nav.active{background:#0865e9}
+.sidebar-bottom{padding:18px;margin-top:20px;color:white}
+.topbar{position:fixed;top:0;left:264px;right:0;height:69px;background:#06285f;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 25px;z-index:5}
+.topbar button{background:transparent;color:white;border:1px solid #ffffff55;padding:9px 13px;border-radius:6px}
+.main{margin-left:264px;padding:92px 22px 25px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.welcome h2{margin:0 0 7px}
+.muted{color:#71809c;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.card,.panel{background:white;border:1px solid #e1e8f2;border-radius:11px;padding:18px;box-shadow:0 2px 8px #10234d08}
+.stat-title{color:#71809c;font-size:13px}
+.stat-value{font-size:27px;font-weight:bold;margin-top:9px}
+.content-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{margin-bottom:15px;overflow:hidden}
+.panel h3{margin:0 0 15px;font-size:17px}
+.page{display:none}
+.page.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 9px;border-bottom:1px solid #e8edf5;text-align:left}
+th{color:#71809c;background:#f8faff}
+.status{padding:5px 9px;border-radius:20px;background:#e2f8ed;color:#07854a;font-size:11px}
+.form-row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.form-row input{padding:11px;border:1px solid #ccd5e4;border-radius:7px;min-width:150px;flex:1}
+.action{padding:7px 10px;border:0;border-radius:5px;margin:2px}
+.edit{background:#e5f0ff;color:#075bd0}
+.delete{background:#ffe8e8;color:#c22}
+.toggle{background:#e2f8ed;color:#07854a}
+.mobile-menu{display:none}
+.notice{padding:12px;border-radius:7px;background:#edf4ff;margin:10px 0;font-size:13px}
+a{color:#075bd0}
+footer{padding:20px;color:#71809c;font-size:12px}
+@media(max-width:900px){
+.sidebar{width:220px}.topbar{left:220px}.main{margin-left:220px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.content-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+.sidebar{display:none;width:264px}.sidebar.open{display:block}
+.topbar{left:0;padding:0 13px}.main{margin-left:0;padding:85px 12px 20px}
+.mobile-menu{display:inline-block!important}
+.welcome{align-items:flex-start;flex-direction:column}
+.cards{gap:8px}.card{padding:13px}.stat-value{font-size:21px}
+.panel{padding:13px;overflow-x:auto}
+}
 </style>
 </head>
 <body>
-<div id="authMessage" style="max-width:440px;margin:35px auto;padding:22px;background:#fff;border-radius:12px;box-shadow:0 5px 25px #10234a18">
-<h2 style="margin:0 0 8px;color:#071b49">Admin Login</h2>
-<p style="color:#78869c;font-size:13px">केवल अधिकृत Admin अकाउंट से लॉगिन करें।</p>
-<form id="adminLoginForm">
-<label style="display:block;font-size:13px;margin:12px 0 6px">Admin Email</label>
-<input id="adminEmail" type="email" required autocomplete="username" value="mxxxcsc@gmail.com" style="width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px">
-<label style="display:block;font-size:13px;margin:12px 0 6px">Password</label>
-<input id="adminPassword" type="password" required autocomplete="current-password" placeholder="अपना Admin password डालें" style="width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px">
-<button id="adminLoginButton" class="btn" style="width:100%;margin-top:16px">Admin Login</button>
-</form>
-<p id="loginError" style="color:#bd3027;font-size:13px"></p>
+
+<div id="loginScreen">
+ <div class="login-card">
+  <h2>DOCUMENT PRINT PORTAL</h2>
+  <p>Administrator Login</p>
+  <input id="loginEmail" type="email" value="mxxxcsc@gmail.com" placeholder="Admin Email">
+  <input id="loginPassword" type="password" placeholder="Password">
+  <button class="primary" style="width:100%;margin-top:12px" onclick="adminLogin()">Login to Admin Panel</button>
+  <div class="link" onclick="forgotPassword()">पासवर्ड भूल गए?</div>
+  <p id="loginMessage"></p>
+ </div>
 </div>
-<div id="adminApp" hidden>
-<header class="topbar"><div class="brand">DOCUMENT PRINT PORTAL</div><div class="top-right"><span class="admin-pill">Administrator</span><button class="logout" id="logoutBtn">Logout</button></div></header>
-<div class="layout">
-<aside class="sidebar">
-<div class="side-label">MAIN MENU</div>
-<button class="nav active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-<button class="nav" data-page="users"><span class="ico">👥</span>Users</button><button class="nav" data-page="retailers"><span class="ico">🏪</span>Retailers</button>
-<button class="nav" data-page="orders"><span class="ico">📦</span>Orders</button><button class="nav" data-page="services"><span class="ico">🧾</span>Service Management</button>
-<button class="nav" data-page="wallet"><span class="ico">💳</span>Wallet & Payments</button><div class="side-label">MANAGEMENT</div>
-<button class="nav" data-page="pricing"><span class="ico">₹</span>Price Settings</button><button class="nav" data-page="api"><span class="ico">⚙️</span>API Settings</button>
-<button class="nav" data-page="reports"><span class="ico">📊</span>Reports</button><button class="nav" data-page="website"><span class="ico">🌐</span>Website Settings</button>
-</aside>
-<main class="main">
-<section class="page active" id="dashboard"><div class="page-head"><div><h1>Admin Dashboard</h1><div class="sub">पूरे पोर्टल की गतिविधियों का अवलोकन</div></div><span class="status on">System Panel</span></div>
-<div class="grid"><div class="stat"><div class="stat-top">Total Users</div><h2>—</h2><small>डेटाबेस कनेक्शन अगला चरण</small></div><div class="stat"><div class="stat-top">Total Retailers</div><h2>—</h2><small>डेटाबेस कनेक्शन अगला चरण</small></div><div class="stat"><div class="stat-top">Total Orders</div><h2>—</h2><small>डेटाबेस कनेक्शन अगला चरण</small></div><div class="stat"><div class="stat-top">Total Earnings</div><h2>—</h2><small>डेटाबेस कनेक्शन अगला चरण</small></div></div>
-<div class="panel" style="margin-top:18px"><h3>Admin Access</h3><div class="muted">Admin login सत्यापित है। Service Management अब Supabase portal_services टेबल से जुड़ा है।</div></div></section>
-<section class="page" id="users"><div class="page-head"><div><h1>Users Management</h1><div class="sub">यूज़र प्रबंधन अगला चरण</div></div></div><div class="panel"><div class="empty">Users table integration अगला चरण है।</div></div></section>
-<section class="page" id="retailers"><div class="page-head"><div><h1>Retailers Management</h1></div></div><div class="panel"><div class="empty">Retailer records integration अगला चरण है।</div></div></section>
-<section class="page" id="orders"><div class="page-head"><div><h1>Orders Management</h1></div></div><div class="panel"><div class="empty">Order records integration अगला चरण है।</div></div></section>
-<section class="page" id="services"><div class="page-head"><div><h1>Service Management</h1><div class="sub">यहाँ से Retailer और Distributor के लिए सेवाएँ नियंत्रित होंगी।</div></div><button class="btn" id="addServiceBtn">+ Add Service</button></div><div class="notice">यह सूची Supabase में सेव होगी। Form Link सही भरें; Enabled सेवा ही Retailer को दिखाई देगी।</div><div class="panel"><div class="toolbar"><b>All Services</b><span class="muted" id="serviceCount">लोड हो रहा है...</span></div><div id="serviceList"></div></div></section>
-<section class="page" id="wallet"><div class="page-head"><div><h1>Wallet & Payments</h1></div></div><div class="panel"><div class="empty">Payment integration अगला चरण है।</div></div></section>
-<section class="page" id="pricing"><div class="page-head"><div><h1>Price Settings</h1></div></div><div class="panel"><div class="empty">Pricing integration अगला चरण है।</div></div></section>
-<section class="page" id="api"><div class="page-head"><div><h1>API Settings</h1></div></div><div class="panel"><div class="notice">Secret API keys इस HTML में कभी न डालें।</div></div></section>
-<section class="page" id="reports"><div class="page-head"><div><h1>Reports</h1></div></div><div class="panel"><div class="empty">Reports integration अगला चरण है।</div></div></section>
-<section class="page" id="website"><div class="page-head"><div><h1>Website Settings</h1></div></div><div class="panel"><div class="empty">Website settings integration अगला चरण है।</div></div></section>
-</main></div></div>
-<div class="modal-backdrop" id="serviceModal"><div class="modal"><h3 id="modalTitle">Add Service</h3><form id="serviceForm"><input type="hidden" id="serviceId"><div class="form-grid">
-<div class="field"><label>Service Name *</label><input id="serviceName" required placeholder="जैसे PAN Card"></div>
-<div class="field"><label>Icon / Emoji</label><input id="serviceIcon" maxlength="8" placeholder="🪪"></div>
-<div class="field full"><label>Description</label><input id="serviceDesc" placeholder="सेवा का विवरण"></div>
-<div class="field full"><label>Service Form Link *</label><input id="serviceLink" required placeholder="https://... या csp-application.html"></div>
-</div><div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Cancel</button><button class="btn" type="submit">Save Service</button></div></form></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<div id="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand">DOCUMENT PRINT PORTAL<small>ADMIN PANEL</small></div>
+  <div class="menu-label">MAIN MENU</div>
+  <button class="nav active" onclick="showPage('dashboard',this)">▦ &nbsp; Dashboard</button>
+  <button class="nav" onclick="showPage('users',this)">♙ &nbsp; Users</button>
+  <button class="nav" onclick="showPage('retailers',this)">▣ &nbsp; Retailers</button>
+  <button class="nav" onclick="showPage('orders',this)">▤ &nbsp; Orders</button>
+  <button class="nav" onclick="showPage('services',this)">✣ &nbsp; Service Management</button>
+  <button class="nav" onclick="showPage('wallet',this)">▣ &nbsp; Wallet & Payments</button>
+  <div class="menu-label">MANAGEMENT</div>
+  <button class="nav" onclick="showPage('prices',this)">₹ &nbsp; Price Settings</button>
+  <button class="nav" onclick="showPage('api',this)">⌘ &nbsp; API Settings</button>
+  <button class="nav" onclick="showPage('reports',this)">▥ &nbsp; Reports</button>
+  <button class="nav" onclick="showPage('website',this)">⚙ &nbsp; Website Settings</button>
+  <div class="menu-label">SYSTEM</div>
+  <button class="nav" onclick="showPage('logs',this)">☷ &nbsp; System Logs</button>
+  <button class="nav" onclick="showPage('backup',this)">▣ &nbsp; Backup & Restore</button>
+  <button class="nav" onclick="showPage('settings',this)">⚙ &nbsp; Settings</button>
+  <div class="sidebar-bottom"><b>Help & Support</b><p style="color:#c8d8f6;font-size:13px">Support 24/7 Available</p></div>
+ </aside>
+
+ <header class="topbar">
+  <div><button class="mobile-menu" onclick="toggleMenu()">☰</button> &nbsp; Admin Dashboard</div>
+  <div>Administrator &nbsp; ● Online &nbsp; <button onclick="adminLogout()">Logout</button></div>
+ </header>
+
+ <main class="main">
+  <section class="page active" id="dashboard">
+   <div class="welcome">
+    <div><h2>Welcome back, Administrator!</h2><div class="muted">यहाँ आप पूरे पोर्टल की गतिविधियाँ देख सकते हैं।</div></div>
+    <span class="muted" id="todayDate"></span>
+   </div>
+   <div class="cards">
+    <div class="card"><div class="stat-title">Total Users</div><div class="stat-value" id="totalUsers">—</div></div>
+    <div class="card"><div class="stat-title">Total Retailers</div><div class="stat-value" id="totalRetailers">—</div></div>
+    <div class="card"><div class="stat-title">Total Services</div><div class="stat-value" id="totalServices">0</div></div>
+    <div class="card"><div class="stat-title">Total Orders</div><div class="stat-value" id="totalOrders">—</div></div>
+   </div>
+   <div class="content-grid">
+    <div class="panel"><h3>Portal Overview</h3><p class="muted">अपने पोर्टल की सेवाओं को यहाँ से मैनेज करें।</p><button class="primary" onclick="showPage('services')">Manage Services</button></div>
+    <div class="panel"><h3>System Status</h3><p>● Supabase Connection <b style="color:#07965b">Connected</b></p><p>● Admin Authentication <b style="color:#07965b">Active</b></p></div>
+   </div>
+  </section>
+
+  <section class="page" id="users"><div class="panel"><h3>Users</h3><p class="muted">यूज़र की जानकारी।</p><p>आपके मौजूदा Users टेबल की पुष्टि होने पर यह सूची जोड़ी जाएगी।</p></div></section>
+  <section class="page" id="retailers"><div class="panel"><h3>Retailers</h3><p class="muted">रिटेलर मैनेजमेंट।</p><p>रिटेलर डेटाबेस टेबल की पुष्टि होने पर यह सूची जोड़ी जाएगी।</p></div></section>
+  <section class="page" id="orders"><div class="panel"><h3>Orders</h3><p class="muted">ऑर्डर मैनेजमेंट।</p><p>मौजूदा Orders टेबल से कनेक्शन बाकी है।</p></div></section>
+
+  <section class="page" id="services">
+   <div class="panel">
+    <h3>Service Management</h3>
+    <p class="muted">नई सर्विस जोड़ें, बदलें, हटाएँ और चालू या बंद करें।</p>
+    <div class="form-row">
+     <input id="serviceName" placeholder="Service Name">
+     <input id="serviceIcon" placeholder="Icon (📄)">
+     <input id="serviceDescription" placeholder="Description">
+     <input id="serviceUrl" placeholder="Form Link (URL)">
+     <input id="serviceOrder" type="number" placeholder="Sort Order" value="0">
+     <button class="primary" onclick="saveService()">Save Service</button>
+    </div>
+    <input type="hidden" id="editServiceId">
+    <button class="action edit" onclick="clearServiceForm()">Clear Form</button>
+    <div id="serviceMessage" class="notice">सर्विस लोड हो रही हैं...</div>
+    <div style="overflow-x:auto">
+     <table>
+      <thead><tr><th>Icon</th><th>Service</th><th>Form Link</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="servicesList"><tr><td colspan="5">Loading...</td></tr></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="wallet"><div class="panel"><h3>Wallet & Payments</h3><p>मौजूदा Wallet और Payment database से कनेक्शन बाकी है।</p></div></section>
+  <section class="page" id="prices"><div class="panel"><h3>Price Settings</h3><p>मौजूदा Price database से कनेक्शन बाकी है।</p></div></section>
+  <section class="page" id="api"><div class="panel"><h3>API Settings</h3><p>API सेटिंग यहाँ आगे जोड़ी जा सकती है।</p></div></section>
+  <section class="page" id="reports"><div class="panel"><h3>Reports</h3><p>ऑर्डर और पेमेंट टेबल जुड़ने के बाद रिपोर्ट दिखाई जा सकेगी।</p></div></section>
+  <section class="page" id="website"><div class="panel"><h3>Website Settings</h3><p>वेबसाइट सेटिंग यहाँ आगे जोड़ी जा सकती है।</p></div></section>
+  <section class="page" id="logs"><div class="panel"><h3>System Logs</h3><p>सिस्टम लॉग की सुविधा आगे जोड़ी जा सकती है।</p></div></section>
+  <section class="page" id="backup"><div class="panel"><h3>Backup & Restore</h3><p>डेटाबेस बैकअप की सुविधा आगे जोड़ी जा सकती है।</p></div></section>
+  <section class="page" id="settings"><div class="panel"><h3>Settings</h3><p>Admin Panel Settings</p></div></section>
+  <footer>© 2026 Document Print Portal. All rights reserved. <span style="float:right">Version 1.0.0</span></footer>
+ </main>
+</div>
+
 <script>
-const SUPABASE_URL='https://qgoqvfvptowcvgmasjqw.supabase.co';
-const SUPABASE_KEY='sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G';
-const ADMIN_UID='a29e27b7-1007-4c4e-bddc-2640558561c7';
+const SUPABASE_URL="https://qgoqvfvptowcvgmasjqw.supabase.co";
+const SUPABASE_KEY="sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
+const ADMIN_UID="a29e27b7-1007-4c4e-bddc-2640558561c7";
+const RESET_URL="https://document-print-portal.pages.dev/reset-password.html";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=s=>document.querySelector(s);
-let services=[];
-function showAdmin(){
- $('#authMessage').hidden=true;
- $('#adminApp').hidden=false;
+let currentServices=[];
+
+function msg(id,text){
+ const el=document.getElementById(id);
+ if(el) el.textContent=text;
+}
+
+async function adminLogin(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ if(!email||!password){msg("loginMessage","ईमेल और पासवर्ड भरें।");return;}
+ msg("loginMessage","Login हो रहा है...");
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){msg("loginMessage",error.message);return;}
+ if(data.user.id!==ADMIN_UID){
+  await sb.auth.signOut();
+  msg("loginMessage","यह Admin अकाउंट नहीं है।");
+  return;
+ }
+ openAdmin();
+}
+
+async function forgotPassword(){
+ const email=document.getElementById("loginEmail").value.trim();
+ if(!email){msg("loginMessage","पहले Admin Email भरें।");return;}
+ msg("loginMessage","Reset email भेज रहे हैं...");
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:RESET_URL});
+ msg("loginMessage",error?error.message:"Password reset link आपके ईमेल पर भेज दिया गया है।");
+}
+
+async function openAdmin(){
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("todayDate").textContent=new Date().toLocaleDateString("hi-IN");
  loadServices();
 }
-async function init(){
- try{
-  const {data:{session},error}=await sb.auth.getSession();
-  if(error) throw error;
-  if(session && session.user.id===ADMIN_UID){showAdmin();return;}
-  if(session && session.user.id!==ADMIN_UID){
-    await sb.auth.signOut();
-  }
- }catch(e){
-  $('#loginError').textContent='Session जाँच में समस्या: '+e.message;
- }
+
+async function adminLogout(){
+ await sb.auth.signOut();
+ location.reload();
 }
-$('#adminLoginForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const button=$('#adminLoginButton');
- button.disabled=true;
- button.textContent='जाँच हो रही है...';
- $('#loginError').textContent='';
- try{
-  const email=$('#adminEmail').value.trim();
-  const password=$('#adminPassword').value;
-  if(email.toLowerCase()!=='mxxxcsc@gmail.com'){
-    throw new Error('कृपया Admin ईमेल mxxxcsc@gmail.com ही डालें।');
-  }
-  const {data,error}=await sb.auth.signInWithPassword({email,password});
-  if(error) throw error;
-  if(data.user.id!==ADMIN_UID){
-    await sb.auth.signOut();
-    throw new Error('इस ईमेल का User ID Admin UID से मेल नहीं खाता। Supabase में Admin UID जाँचनी होगी।');
-  }
-  showAdmin();
- }catch(err){
-  $('#loginError').textContent=err.message||'Login नहीं हो पाया।';
- }finally{
-  button.disabled=false;
-  button.textContent='Admin Login';
- }
-});
-document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n===b));if(b.dataset.page==='services')loadServices();}));
-$('#logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.href='auth.html';});
+
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(page)page.classList.add("active");
+ if(button)button.classList.add("active");
+ if(id==="services")loadServices();
+ document.getElementById("sidebar").classList.remove("open");
+}
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
+}
+
 async function loadServices(){
- $('#serviceList').textContent='लोड हो रहा है...';
- const {data,error}=await sb.from('portal_services').select('*').order('sort_order',{ascending:true}).order('name',{ascending:true});
- if(error){$('#serviceList').textContent='सेवाएँ लोड नहीं हुईं: '+error.message;return;}
- services=data||[];renderServices();
+ msg("serviceMessage","सर्विस लोड हो रही हैं...");
+ const {data,error}=await sb.from("portal_services").select("*").order("sort_order",{ascending:true});
+ if(error){
+  msg("serviceMessage","Error: "+error.message);
+  return;
+ }
+ currentServices=data||[];
+ document.getElementById("totalServices").textContent=currentServices.length;
+ renderServices();
+ msg("serviceMessage",currentServices.length+" सर्विस मिलीं।");
 }
+
 function renderServices(){
- $('#serviceCount').textContent=services.length+' services';
- const list=$('#serviceList');list.innerHTML='';
- if(!services.length){list.innerHTML='<div class="empty">अभी कोई Service नहीं है।</div>';return;}
- services.forEach(s=>{
-  const row=document.createElement('div');row.className='service-row';const info=document.createElement('div');info.style.minWidth='0';
-  const name=document.createElement('div');name.className='service-name';name.textContent=(s.icon||'📄')+' '+s.name;
-  const desc=document.createElement('div');desc.className='service-desc';desc.textContent=s.description||'विवरण नहीं दिया गया';
-  const link=document.createElement('div');link.className='service-desc';link.textContent=s.form_url||'Form link सेट नहीं है';
-  info.append(name,desc,link);const actions=document.createElement('div');actions.className='service-actions';
-  const state=document.createElement('span');state.className='status '+(s.enabled?'on':'off');state.textContent=s.enabled?'Enabled':'Disabled';
-  const toggle=document.createElement('input');toggle.type='checkbox';toggle.className='switch';toggle.checked=!!s.enabled;toggle.title='Enable / Disable';toggle.addEventListener('change',()=>updateService(s.id,{enabled:toggle.checked}));
-  const edit=document.createElement('button');edit.className='btn secondary';edit.textContent='Edit';edit.addEventListener('click',()=>openModal(s.id));
-  const del=document.createElement('button');del.className='btn danger';del.textContent='Delete';del.addEventListener('click',async()=>{if(confirm('इस Service को हटाना चाहते हैं?')){const {error}=await sb.from('portal_services').delete().eq('id',s.id);if(error)alert(error.message);else await loadServices();}});
-  actions.append(state,toggle,edit,del);row.append(info,actions);list.append(row);
- });
+ const tbody=document.getElementById("servicesList");
+ if(!currentServices.length){
+  tbody.innerHTML='<tr><td colspan="5">अभी कोई सर्विस नहीं है। ऊपर से नई सर्विस जोड़ें।</td></tr>';
+  return;
+ }
+ tbody.innerHTML=currentServices.map(s=>`
+ <tr>
+  <td>${escapeHtml(s.icon||"📄")}</td>
+  <td><b>${escapeHtml(s.name)}</b><br><small>${escapeHtml(s.description||"")}</small></td>
+  <td>${s.form_url?`<a href="${escapeHtml(s.form_url)}" target="_blank" rel="noopener">Open Form</a>`:"Link नहीं है"}</td>
+  <td><span class="status" style="${s.enabled?"":"background:#ffe8e8;color:#c22"}">${s.enabled?"Enabled":"Disabled"}</span></td>
+  <td>
+   <button class="action edit" onclick="editService('${s.id}')">Edit</button>
+   <button class="action toggle" onclick="toggleService('${s.id}',${!s.enabled})">${s.enabled?"बंद करें":"चालू करें"}</button>
+   <button class="action delete" onclick="deleteService('${s.id}')">Delete</button>
+  </td>
+ </tr>`).join("");
 }
-async function updateService(id,patch){const {error}=await sb.from('portal_services').update(patch).eq('id',id);if(error){alert('Update नहीं हुआ: '+error.message);await loadServices();}else await loadServices();}
-function openModal(id){const s=services.find(x=>x.id===id);$('#modalTitle').textContent=s?'Edit Service':'Add Service';$('#serviceId').value=s?.id||'';$('#serviceName').value=s?.name||'';$('#serviceIcon').value=s?.icon||'';$('#serviceDesc').value=s?.description||'';$('#serviceLink').value=s?.form_url||'';$('#serviceModal').classList.add('show');}
-function closeModal(){$('#serviceModal').classList.remove('show');}
-$('#addServiceBtn').addEventListener('click',()=>openModal());$('#cancelModal').addEventListener('click',closeModal);
-$('#serviceForm').addEventListener('submit',async e=>{
- e.preventDefault();const id=$('#serviceId').value;
- const item={name:$('#serviceName').value.trim(),icon:$('#serviceIcon').value.trim()||'📄',description:$('#serviceDesc').value.trim(),form_url:$('#serviceLink').value.trim(),enabled:true};
- if(!item.name||!item.form_url){alert('Service Name और Form Link भरें।');return;}
- let result=id?await sb.from('portal_services').update(item).eq('id',id):await sb.from('portal_services').insert(item);
- if(result.error){alert('सेव नहीं हुआ: '+result.error.message);return;}closeModal();await loadServices();
-});
-$('#serviceModal').addEventListener('click',e=>{if(e.target===$('#serviceModal'))closeModal();});
-init();
+
+async function saveService(){
+ const name=document.getElementById("serviceName").value.trim();
+ const icon=document.getElementById("serviceIcon").value.trim()||"📄";
+ const description=document.getElementById("serviceDescription").value.trim();
+ const form_url=document.getElementById("serviceUrl").value.trim();
+ const sort_order=Number(document.getElementById("serviceOrder").value||0);
+ const editId=document.getElementById("editServiceId").value;
+
+ if(!name){msg("serviceMessage","Service Name भरना जरूरी है।");return;}
+ if(form_url&&!/^https?:\/\//i.test(form_url)){
+  msg("serviceMessage","Form Link में पूरा https:// URL डालें।");return;
+ }
+ msg("serviceMessage","सेव हो रहा है...");
+ let result;
+ if(editId){
+  result=await sb.from("portal_services").update({name,icon,description,form_url,sort_order}).eq("id",editId);
+ }else{
+  result=await sb.from("portal_services").insert([{name,icon,description,form_url,sort_order,enabled:true}]);
+ }
+ if(result.error){msg("serviceMessage","Error: "+result.error.message);return;}
+ clearServiceForm();
+ await loadServices();
+ msg("serviceMessage","Service सफलतापूर्वक सेव हो गई।");
+}
+
+function editService(id){
+ const s=currentServices.find(item=>item.id===id);
+ if(!s)return;
+ document.getElementById("editServiceId").value=s.id;
+ document.getElementById("serviceName").value=s.name||"";
+ document.getElementById("serviceIcon").value=s.icon||"";
+ document.getElementById("serviceDescription").value=s.description||"";
+ document.getElementById("serviceUrl").value=s.form_url||"";
+ document.getElementById("serviceOrder").value=s.sort_order||0;
+ window.scrollTo({top:0,behavior:"smooth"});
+ msg("serviceMessage","आप सर्विस को एडिट कर रहे हैं।");
+}
+
+function clearServiceForm(){
+ ["editServiceId","serviceName","serviceIcon","serviceDescription","serviceUrl"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("serviceOrder").value="0";
+}
+
+async function toggleService(id,enabled){
+ const {error}=await sb.from("portal_services").update({enabled}).eq("id",id);
+ if(error){msg("serviceMessage","Error: "+error.message);return;}
+ await loadServices();
+}
+
+async function deleteService(id){
+ if(!confirm("क्या आप यह सर्विस हटाना चाहते हैं?"))return;
+ const {error}=await sb.from("portal_services").delete().eq("id",id);
+ if(error){msg("serviceMessage","Error: "+error.message);return;}
+ await loadServices();
+}
+
+async function checkSession(){
+ const {data,error}=await sb.auth.getSession();
+ if(error||!data.session)return;
+ if(data.session.user.id===ADMIN_UID){
+  openAdmin();
+ }else{
+  await sb.auth.signOut();
+ }
+}
+
+checkSession();
 </script>
-</body></html>
+</body>
+</html>
