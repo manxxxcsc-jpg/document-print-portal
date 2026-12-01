@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Customer Dashboard | Document Print Portal</title>
+<title>Retailer Dashboard | Document Print Portal</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .header{height:65px;background:#071b49;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:10}
-.brand{font-weight:bold;font-size:17px}
-.header button{background:#e74c3c;color:white;border:0;padding:10px 13px;border-radius:7px;font-weight:bold}
+.brand{font-weight:bold;font-size:17px}.header button{background:#e74c3c;color:white;border:0;padding:10px 13px;border-radius:7px;font-weight:bold;cursor:pointer}
 .layout{display:flex;min-height:calc(100vh - 65px)}
 .sidebar{width:235px;background:#fff;padding:20px 12px;box-shadow:2px 0 12px #10234a0d}
 .sidebar h3{font-size:13px;color:#8793a8;padding:0 12px}
@@ -17,198 +16,125 @@ body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .sidebar button.active,.sidebar button:hover{background:#e9f1ff;color:#10418c;font-weight:bold}
 .main{flex:1;padding:25px;min-width:0}
 .welcome{background:linear-gradient(110deg,#0a347b,#1768c5);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px}
-.welcome h2{margin:0 0 9px;font-size:23px}
-.welcome p{margin:0;color:#e0eaff;font-size:14px}
+.welcome h2{margin:0 0 9px;font-size:23px}.welcome p{margin:0;color:#e0eaff;font-size:14px}
 .section-title{font-size:19px;margin:25px 0 15px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .stat{background:white;padding:18px;border-radius:12px;box-shadow:0 3px 12px #10234a0a}
-.stat span{color:#78869c;font-size:13px}
-.stat h2{margin:9px 0 0;color:#103c80;font-size:25px}
+.stat span{color:#78869c;font-size:13px}.stat h2{margin:9px 0 0;color:#103c80;font-size:25px}
 .services{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .service{background:#fff;padding:19px;border-radius:12px;box-shadow:0 3px 12px #10234a0a;border:1px solid #edf0f6}
-.service .icon{font-size:29px}
-.service h3{font-size:16px;margin:12px 0 7px}
+.service .icon{font-size:29px}.service h3{font-size:16px;margin:12px 0 7px}
 .service p{font-size:13px;color:#77849a;line-height:1.5;min-height:38px}
 .service button,.primary{background:#0d438f;color:#fff;border:0;padding:10px 14px;border-radius:7px;font-weight:bold;cursor:pointer}
-.page{display:none}
-.page.active{display:block}
+.page{display:none}.page.active{display:block}
 .panel{background:white;padding:20px;border-radius:12px;margin-top:15px;box-shadow:0 3px 12px #10234a0a}
 .panel p{color:#667085;font-size:14px;line-height:1.6}
 .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
-.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px;font-size:14px;background:white}
-.field{margin-bottom:15px}
-.notice{padding:13px;background:#fff6df;color:#815b0a;border-radius:8px;font-size:13px;line-height:1.5}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5}
-th{background:#f7f9fc}
+.field input{width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px;font-size:14px;background:white}
+.field{margin-bottom:15px}.notice{padding:13px;background:#fff6df;color:#815b0a;border-radius:8px;font-size:13px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5}th{background:#f7f9fc}
 .empty{color:#8490a3;text-align:center;padding:25px}
-@media(max-width:800px){
-.layout{display:block}
-.sidebar{width:100%;display:flex;overflow-x:auto;padding:9px;gap:5px}
-.sidebar h3{display:none}
-.sidebar button{white-space:nowrap;width:auto;margin:0;padding:11px}
-.main{padding:15px}
-.stats{grid-template-columns:1fr 1fr}
-.services{grid-template-columns:1fr 1fr}
-.profile-grid{grid-template-columns:1fr}
-}
-@media(max-width:430px){
-.services{grid-template-columns:1fr 1fr;gap:9px}
-.service{padding:13px}
-.service h3{font-size:14px}
-.service p{font-size:12px}
-.welcome h2{font-size:19px}
-.stats{gap:9px}
-.stat{padding:13px}
-}
+@media(max-width:800px){.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:9px;gap:5px}.sidebar h3{display:none}.sidebar button{white-space:nowrap;width:auto;margin:0;padding:11px}.main{padding:15px}.stats{grid-template-columns:1fr 1fr}.services{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.services{grid-template-columns:1fr 1fr;gap:9px}.service{padding:13px}.service h3{font-size:14px}.service p{font-size:12px}.welcome h2{font-size:19px}.stats{gap:9px}.stat{padding:13px}.brand{font-size:14px}}
 </style>
 </head>
 <body>
-<header class="header">
-<div class="brand">DOCUMENT PRINT PORTAL</div>
-<button id="logoutButton">Logout</button>
-</header>
-
+<header class="header"><div class="brand">DOCUMENT PRINT PORTAL</div><button id="logoutButton">Logout</button></header>
 <div class="layout">
 <aside class="sidebar">
-<h3>CUSTOMER MENU</h3>
+<h3>RETAILER MENU</h3>
 <button class="active" data-page="home">🏠 Dashboard</button>
 <button data-page="services">📋 All Services</button>
 <button data-page="applications">📁 My Applications</button>
 <button data-page="payments">💳 Payment History</button>
 <button data-page="profile">👤 My Profile</button>
 </aside>
-
 <main class="main">
-
 <section class="page active" id="home">
-<div class="welcome">
-<h2>Welcome, <span id="welcomeName">Customer</span>!</h2>
-<p>आपके DOCUMENT PRINT PORTAL में आपका स्वागत है।</p>
-</div>
-
+<div class="welcome"><h2>Welcome, <span id="welcomeName">Retailer</span>!</h2><p>आपके DOCUMENT PRINT PORTAL में आपका स्वागत है।</p></div>
 <div class="stats">
 <div class="stat"><span>Total Applications</span><h2 id="totalApplications">0</h2></div>
 <div class="stat"><span>Pending Applications</span><h2 id="pendingApplications">0</h2></div>
 <div class="stat"><span>Completed Applications</span><h2 id="completedApplications">0</h2></div>
 </div>
-
-<h2 class="section-title">Popular Services</h2>
-<div class="services">
-<div class="service"><div class="icon">🪪</div><h3>PAN Card</h3><p>PAN कार्ड आवेदन सहायता</p><button data-service="PAN Card">Apply Now</button></div>
-<div class="service"><div class="icon">🆔</div><h3>Aadhaar Services</h3><p>आधार से संबंधित सहायता</p><button data-service="Aadhaar Services">Apply Now</button></div>
-<div class="service"><div class="icon">🗳️</div><h3>Voter ID</h3><p>मतदाता पहचान पत्र सहायता</p><button data-service="Voter ID">Apply Now</button></div>
-<div class="service"><div class="icon">🚘</div><h3>Driving Licence</h3><p>ड्राइविंग लाइसेंस सहायता</p><button data-service="Driving Licence">Apply Now</button></div>
-<div class="service"><div class="icon">📘</div><h3>IPPB BC Application</h3><p>IPPB BC आवेदन सहायता</p><button data-service="IPPB BC Application">Apply Now</button></div>
-<div class="service"><div class="icon">📂</div><h3>Document Services</h3><p>दस्तावेज और प्रिंट सेवाएँ</p><button data-service="Document Services">Apply Now</button></div>
-</div>
+<h2 class="section-title">All Available Services</h2>
+<div class="services" id="homeServices"></div>
 </section>
-
-<section class="page" id="services">
-<h2 class="section-title">All Services</h2>
-<div class="services">
-<div class="service"><div class="icon">🪪</div><h3>PAN Card</h3><p>PAN आवेदन सहायता</p><button data-service="PAN Card">Apply Now</button></div>
-<div class="service"><div class="icon">🆔</div><h3>Aadhaar Services</h3><p>आधार सहायता</p><button data-service="Aadhaar Services">Apply Now</button></div>
-<div class="service"><div class="icon">🗳️</div><h3>Voter ID</h3><p>वोटर कार्ड सहायता</p><button data-service="Voter ID">Apply Now</button></div>
-<div class="service"><div class="icon">🚘</div><h3>Driving Licence / RC</h3><p>वाहन दस्तावेज सहायता</p><button data-service="Driving Licence / RC">Apply Now</button></div>
-<div class="service"><div class="icon">🏦</div><h3>IPPB BC Application</h3><p>IPPB BC आवेदन सहायता</p><button data-service="IPPB BC Application">Apply Now</button></div>
-<div class="service"><div class="icon">📚</div><h3>DigiLocker</h3><p>डिजिटल दस्तावेज सहायता</p><button data-service="DigiLocker">Apply Now</button></div>
-<div class="service"><div class="icon">🖨️</div><h3>Print Services</h3><p>प्रिंट और स्कैन सहायता</p><button data-service="Print Services">Apply Now</button></div>
-<div class="service"><div class="icon">💡</div><h3>Bill Payment</h3><p>बिल भुगतान सहायता</p><button data-service="Bill Payment">Apply Now</button></div>
-</div>
-</section>
-
-<section class="page" id="applications">
-<h2 class="section-title">My Applications</h2>
-<div class="panel">
-<p>आपके आवेदन यहाँ दिखाई देंगे। अभी कोई आवेदन दर्ज नहीं है।</p>
-<div class="empty">No applications found</div>
-</div>
-</section>
-
-<section class="page" id="payments">
-<h2 class="section-title">Payment History</h2>
-<div class="panel">
-<p>आपके भुगतान का विवरण यहाँ दिखाई देगा।</p>
-<div class="empty">No payment records found</div>
-</div>
-</section>
-
-<section class="page" id="profile">
-<h2 class="section-title">My Profile</h2>
-<div class="panel">
-<div class="profile-grid">
+<section class="page" id="services"><h2 class="section-title">All Services</h2><div class="services" id="allServices"></div></section>
+<section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><p>आपके आवेदन यहाँ दिखाई देंगे। आवेदन रिकॉर्ड का डेटाबेस कनेक्शन अभी बाकी है।</p><div class="empty">No applications found</div></div></section>
+<section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>आपके भुगतान का विवरण यहाँ दिखाई देगा।</p><div class="empty">No payment records found</div></div></section>
+<section class="page" id="profile"><h2 class="section-title">My Profile</h2><div class="panel"><div class="profile-grid">
 <div class="field"><label>पूरा नाम</label><input id="profileName" readonly></div>
 <div class="field"><label>ईमेल</label><input id="profileEmail" readonly></div>
 <div class="field"><label>मोबाइल नंबर</label><input id="profileMobile" readonly></div>
-<div class="field"><label>Account Type</label><input value="Customer" readonly></div>
-</div>
-<p>प्रोफाइल की जानकारी Registration के समय दर्ज की गई थी।</p>
-</div>
-</section>
-
-<section class="page" id="serviceRequest">
-<h2 class="section-title">Service Request</h2>
-<div class="panel">
+<div class="field"><label>Account Type</label><input value="Retailer" readonly></div>
+</div><p>प्रोफाइल की जानकारी Registration के समय दर्ज की गई थी।</p></div></section>
+<section class="page" id="serviceRequest"><h2 class="section-title">Service Request</h2><div class="panel">
 <h3 id="selectedService">Selected Service</h3>
 <div class="notice">यह आवेदन सहायता पोर्टल है। संबंधित सरकारी सेवा का अंतिम आवेदन और स्वीकृति संबंधित विभाग के नियमों पर निर्भर करेगा।</div>
 <p>इस सेवा का आवेदन फॉर्म जल्द उपलब्ध कराया जाएगा।</p>
 <button class="primary" id="backServices">Back to Services</button>
-</div>
-</section>
-
-</main>
-</div>
-
+</div></section>
+</main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://qgoqvfvptowcvgmasjqw.supabase.co";
 const SUPABASE_KEY="sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+/* फिलहाल आपके पुराने All Services में मौजूद सभी सेवाएँ यहाँ एक ही सूची में रखी गई हैं।
+   इसी सूची से Home Dashboard और All Services दोनों भरते हैं। */
+const ALL_SERVICES=[
+ {name:"PAN Card",icon:"🪪",description:"PAN कार्ड आवेदन सहायता"},
+ {name:"Aadhaar Services",icon:"🆔",description:"आधार से संबंधित सहायता"},
+ {name:"Voter ID",icon:"🗳️",description:"मतदाता पहचान पत्र सहायता"},
+ {name:"Driving Licence / RC",icon:"🚘",description:"ड्राइविंग लाइसेंस और वाहन दस्तावेज सहायता"},
+ {name:"IPPB BC Application",icon:"📘",description:"IPPB BC आवेदन सहायता"},
+ {name:"DigiLocker",icon:"📚",description:"डिजिटल दस्तावेज सहायता"},
+ {name:"Print Services",icon:"🖨️",description:"प्रिंट और स्कैन सहायता"},
+ {name:"Bill Payment",icon:"💡",description:"बिल भुगतान सहायता"}
+];
+
 function showPage(page){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-const selected=document.getElementById(page);
-if(selected) selected.classList.add("active");
-document.querySelectorAll(".sidebar button").forEach(b=>{
-b.classList.toggle("active",b.dataset.page===page);
-});
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const selected=document.getElementById(page);if(selected)selected.classList.add("active");
+ document.querySelectorAll(".sidebar button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
 }
+document.querySelectorAll(".sidebar button").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
 
-async function startDashboard(){
-const {data,error}=await supabaseClient.auth.getUser();
-if(error||!data.user){
-window.location.href="auth.html";
-return;
+function renderServices(){
+ const home=document.getElementById("homeServices"),all=document.getElementById("allServices");
+ home.replaceChildren();all.replaceChildren();
+ ALL_SERVICES.forEach(service=>{
+  [home,all].forEach(container=>{
+   const card=document.createElement("div");card.className="service";
+   const icon=document.createElement("div");icon.className="icon";icon.textContent=service.icon;
+   const title=document.createElement("h3");title.textContent=service.name;
+   const desc=document.createElement("p");desc.textContent=service.description;
+   const btn=document.createElement("button");btn.textContent="Apply Now";
+   btn.addEventListener("click",()=>{document.getElementById("selectedService").textContent=service.name;showPage("serviceRequest");});
+   card.append(icon,title,desc,btn);container.append(card);
+  });
+ });
 }
-const user=data.user;
-const metadata=user.user_metadata||{};
-const name=metadata.full_name||"Customer";
-document.getElementById("welcomeName").textContent=name;
-document.getElementById("profileName").value=name;
-document.getElementById("profileEmail").value=user.email||"";
-document.getElementById("profileMobile").value=metadata.mobile||"";
-}
-
-document.querySelectorAll(".sidebar button").forEach(button=>{
-button.addEventListener("click",()=>showPage(button.dataset.page));
-});
-
-document.querySelectorAll("[data-service]").forEach(button=>{
-button.addEventListener("click",()=>{
-document.getElementById("selectedService").textContent=button.dataset.service;
-showPage("serviceRequest");
-});
-});
-
 document.getElementById("backServices").addEventListener("click",()=>showPage("services"));
-
 document.getElementById("logoutButton").addEventListener("click",async()=>{
-await supabaseClient.auth.signOut();
-window.location.href="auth.html";
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert("Logout नहीं हो पाया। कृपया दोबारा कोशिश करें।");return;}
+ window.location.href="auth.html";
 });
-
+async function startDashboard(){
+ const {data,error}=await supabaseClient.auth.getUser();
+ if(error||!data.user){window.location.href="auth.html";return;}
+ const user=data.user,metadata=user.user_metadata||{};
+ const name=metadata.full_name||"Retailer";
+ document.getElementById("welcomeName").textContent=name;
+ document.getElementById("profileName").value=name;
+ document.getElementById("profileEmail").value=user.email||"";
+ document.getElementById("profileMobile").value=metadata.mobile||"";
+ renderServices();
+}
 startDashboard();
 </script>
 </body>
