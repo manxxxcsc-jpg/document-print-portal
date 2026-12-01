@@ -1,25 +1,47 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Customer Login - Document Print Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b49">
+<title>Login & Register | Document Print Portal</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f5fb;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;color:#17233d}
-.container{width:100%;max-width:430px;background:white;padding:28px 22px;border-radius:16px;box-shadow:0 8px 30px #10234a18}
+body{
+ margin:0;background:#f1f5fb;color:#17233d;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;padding:18px
+}
+.container{
+ width:100%;max-width:430px;background:#fff;padding:28px 22px;
+ border-radius:16px;box-shadow:0 8px 30px #10234a18
+}
 .logo{text-align:center;margin-bottom:24px}
 .logo h2{color:#09265c;margin:0 0 8px;font-size:23px}
 .logo p{color:#667085;font-size:14px}
 .tabs{display:flex;gap:10px;margin-bottom:22px}
-.tabs button{flex:1;padding:12px;border:0;border-radius:8px;background:#e9eef7;color:#18345f;font-weight:bold}
+.tabs button{
+ flex:1;padding:12px;border:0;border-radius:8px;
+ background:#e9eef7;color:#18345f;font-weight:bold
+}
 .tabs button.active{background:#0b367d;color:white}
 .field{margin-bottom:16px}
 label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
-input{width:100%;padding:13px;border:1px solid #d5dce8;border-radius:8px;font-size:15px}
-.submit{width:100%;padding:14px;border:0;border-radius:8px;background:#0b367d;color:white;font-size:16px;font-weight:bold}
-.submit:disabled{opacity:.6}
-#message{display:none;margin-top:15px;padding:12px;border-radius:8px;font-size:14px;line-height:1.5}
+input{
+ width:100%;padding:13px;border:1px solid #d5dce8;
+ border-radius:8px;font-size:15px
+}
+.submit{
+ width:100%;padding:14px;border:0;border-radius:8px;
+ background:#0b367d;color:white;font-size:16px;font-weight:bold;
+ cursor:pointer
+}
+.submit:disabled{opacity:.6;cursor:wait}
+#message{
+ display:none;margin-top:15px;padding:12px;
+ border-radius:8px;font-size:14px;line-height:1.5
+}
 .success{display:block!important;background:#e8f8ed;color:#176b35}
 .error{display:block!important;background:#fff0f0;color:#b42318}
 .back{text-align:center;margin-top:20px}
@@ -28,132 +50,209 @@ input{width:100%;padding:13px;border:1px solid #d5dce8;border-radius:8px;font-si
 </style>
 </head>
 <body>
+
 <main class="container">
-<div class="logo">
-<h2>DOCUMENT PRINT PORTAL</h2>
-<p>Customer Login & Registration</p>
-</div>
+ <div class="logo">
+  <h2>DOCUMENT PRINT PORTAL</h2>
+  <p>Customer Login & Registration</p>
+ </div>
 
-<div class="tabs">
-<button type="button" id="loginTab" class="active">Login</button>
-<button type="button" id="registerTab">Register</button>
-</div>
+ <div class="tabs">
+  <button type="button" id="loginTab" class="active">Login</button>
+  <button type="button" id="registerTab">Register</button>
+ </div>
 
-<form id="authForm">
-<div class="field" id="nameField" hidden>
-<label for="fullName">पूरा नाम</label>
-<input id="fullName" type="text" placeholder="अपना पूरा नाम">
-</div>
+ <form id="authForm">
+  <div class="field" id="nameField" hidden>
+   <label for="fullName">पूरा नाम</label>
+   <input id="fullName" type="text" autocomplete="name" placeholder="अपना पूरा नाम">
+  </div>
 
-<div class="field" id="mobileField" hidden>
-<label for="mobile">मोबाइल नंबर</label>
-<input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-</div>
+  <div class="field" id="mobileField" hidden>
+   <label for="mobile">मोबाइल नंबर</label>
+   <input id="mobile" type="tel" inputmode="numeric"
+    maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+  </div>
 
-<div class="field">
-<label for="email">ईमेल पता</label>
-<input id="email" type="email" required placeholder="अपना ईमेल">
-</div>
+  <div class="field">
+   <label for="email">ईमेल पता</label>
+   <input id="email" type="email" autocomplete="email"
+    required placeholder="अपना ईमेल">
+  </div>
 
-<div class="field">
-<label for="password">पासवर्ड</label>
-<input id="password" type="password" minlength="6" required placeholder="कम से कम 6 अक्षर">
-</div>
+  <div class="field">
+   <label for="password">पासवर्ड</label>
+   <input id="password" type="password" minlength="6"
+    autocomplete="current-password" required placeholder="कम से कम 6 अक्षर">
+  </div>
 
-<button class="submit" id="submitButton" type="submit">Login करें</button>
-</form>
+  <button class="submit" id="submitButton" type="submit">Login करें</button>
+ </form>
 
-<div id="message" role="status"></div>
-<div class="back"><a href="index.html">← Home Page पर वापस जाएँ</a></div>
-<p class="note">यह स्वतंत्र ग्राहक पोर्टल है। अपना पासवर्ड किसी के साथ साझा न करें।</p>
+ <div id="message" role="status" aria-live="polite"></div>
+
+ <div class="back">
+  <a href="index.html">← Home Page पर वापस जाएँ</a>
+ </div>
+
+ <p class="note">
+  यह स्वतंत्र ग्राहक पोर्टल है। अपना पासवर्ड किसी के साथ साझा न करें।
+ </p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://qgoqvfvptowcvgmasjqw.supabase.co";
-const SUPABASE_KEY="sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+(() => {
+"use strict";
 
-const form=document.getElementById("authForm");
-const loginTab=document.getElementById("loginTab");
-const registerTab=document.getElementById("registerTab");
-const nameField=document.getElementById("nameField");
-const mobileField=document.getElementById("mobileField");
-const fullName=document.getElementById("fullName");
-const mobile=document.getElementById("mobile");
-const submitButton=document.getElementById("submitButton");
-const message=document.getElementById("message");
-let mode="login";
+const SUPABASE_URL =
+"https://qgoqvfvptowcvgmasjqw.supabase.co";
 
-function showMessage(text,type){
-message.textContent=text;
-message.className=type;
+const SUPABASE_KEY =
+"sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
+
+const form = document.getElementById("authForm");
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+const nameField = document.getElementById("nameField");
+const mobileField = document.getElementById("mobileField");
+const fullName = document.getElementById("fullName");
+const mobile = document.getElementById("mobile");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const submitButton = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+let mode = "login";
+
+function showMessage(text,type) {
+ message.textContent = text;
+ message.className = type;
 }
 
-function setMode(value){
-mode=value;
-const registering=mode==="register";
-nameField.hidden=!registering;
-mobileField.hidden=!registering;
-fullName.required=registering;
-mobile.required=registering;
-loginTab.classList.toggle("active",!registering);
-registerTab.classList.toggle("active",registering);
-submitButton.textContent=registering?"Register करें":"Login करें";
-message.className="";
-message.textContent="";
+function setMode(value) {
+ mode = value;
+ const registering = mode === "register";
+
+ nameField.hidden = !registering;
+ mobileField.hidden = !registering;
+ fullName.required = registering;
+ mobile.required = registering;
+
+ password.autocomplete = registering
+  ? "new-password" : "current-password";
+
+ loginTab.classList.toggle("active",!registering);
+ registerTab.classList.toggle("active",registering);
+
+ submitButton.textContent = registering
+  ? "Register करें" : "Login करें";
+
+ message.className = "";
+ message.textContent = "";
 }
 
-loginTab.addEventListener("click",()=>setMode("login"));
-registerTab.addEventListener("click",()=>setMode("register"));
+loginTab.addEventListener("click",() => setMode("login"));
+registerTab.addEventListener("click",() => setMode("register"));
 
-form.addEventListener("submit",async function(event){
-event.preventDefault();
-message.className="";
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-submitButton.disabled=true;
-submitButton.textContent="कृपया प्रतीक्षा करें...";
+function getClient() {
+ if (!window.supabase || !window.supabase.createClient) {
+  throw new Error("Supabase लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें और पेज दोबारा खोलें।");
+ }
+ return window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+ );
+}
 
-try{
-if(mode==="register"){
-const name=fullName.value.trim();
-const phone=mobile.value.trim();
-if(!name) throw new Error("अपना पूरा नाम लिखें।");
-if(!/^[0-9]{10}$/.test(phone)) throw new Error("सही 10 अंकों का मोबाइल नंबर लिखें।");
+form.addEventListener("submit",async(event) => {
+ event.preventDefault();
 
-const {data,error}=await supabaseClient.auth.signUp({
-email,password,
-options:{data:{full_name:name,mobile:phone,role:"customer"},
-emailRedirectTo:window.location.origin+"/auth.html"}
+ if (!form.reportValidity()) return;
+
+ submitButton.disabled = true;
+ submitButton.textContent = "कृपया प्रतीक्षा करें...";
+ message.className = "";
+
+ try {
+  const client = getClient();
+  const userEmail = email.value.trim();
+  const userPassword = password.value;
+
+  if (mode === "register") {
+   const name = fullName.value.trim();
+   const phone = mobile.value.trim();
+
+   if (!name) throw new Error("अपना पूरा नाम लिखें।");
+   if (!/^[0-9]{10}$/.test(phone)) {
+    throw new Error("सही 10 अंकों का मोबाइल नंबर लिखें।");
+   }
+
+   const {data,error} = await client.auth.signUp({
+    email:userEmail,
+    password:userPassword,
+    options:{
+     data:{
+      full_name:name,
+      mobile:phone,
+      role:"customer"
+     },
+     emailRedirectTo:window.location.origin + "/auth.html"
+    }
+   });
+
+   if (error) throw error;
+
+   if (data.session) {
+    showMessage("Registration सफल! आप Login हो गए हैं।","success");
+    window.location.assign("customer.html");
+   } else {
+    showMessage(
+     "Registration सफल! अपने ईमेल में confirmation link खोलें। फिर Login करें।",
+     "success"
+    );
+   }
+
+  } else {
+   const {data,error} = await client.auth.signInWithPassword({
+    email:userEmail,
+    password:userPassword
+   });
+
+   if (error) throw error;
+
+   if (data.session) {
+    showMessage("Login सफल!","success");
+    window.location.assign("customer.html");
+   }
+  }
+
+ } catch(error) {
+  showMessage(error.message || "कुछ गलती हुई। दोबारा कोशिश करें।","error");
+ } finally {
+  submitButton.disabled = false;
+  submitButton.textContent =
+   mode === "register" ? "Register करें" : "Login करें";
+ }
 });
-if(error) throw error;
 
-if(data.session){
-showMessage("Registration सफल! अब आप Login हो गए हैं।","success");
-window.location.href="customer.html";
-}else{
-showMessage("Registration सफल! अपने ईमेल में confirmation link खोलें। उसके बाद Login करें।","success");
-}
-}else{
-const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-if(error) throw error;
-if(data.session){
-showMessage("Login सफल!","success");
-window.location.href="customer.html";
-}
-}
-}catch(error){
-showMessage(error.message||"कुछ गलती हुई। दोबारा कोशिश करें।","error");
-}finally{
-submitButton.disabled=false;
-submitButton.textContent=mode==="register"?"Register करें":"Login करें";
-}
-});
+async function checkSession() {
+ try {
+  const client = getClient();
+  const {data,error} = await client.auth.getSession();
+  if (error) throw error;
 
-supabaseClient.auth.getSession().then(({data})=>{
-if(data.session) window.location.href="customer.html";
-});
+  if (data.session) {
+   window.location.replace("customer.html");
+  }
+ } catch(error) {
+  showMessage(error.message || "Supabase कनेक्शन में समस्या है।","error");
+ }
+}
+
+checkSession();
+
+})();
 </script>
 </body>
 </html>
