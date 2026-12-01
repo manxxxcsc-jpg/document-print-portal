@@ -193,3 +193,44 @@ begin
 end; $$;
 revoke all on function public.admin_list_wallet_topups() from public;
 grant execute on function public.admin_list_wallet_topups() to authenticated;
+
+
+-- FIXED ₹10 SERVICE ACCESS CHARGE (1 point = ₹1)
+-- Charges the signed-in retailer exactly 10 points per confirmed service use.
+create or replace function public.charge_service_access(p_service_name text)
+returns bigint
+language plpgsql
+security definer
+set search_path=public
+as $$
+declare
+ v_user_id uuid := auth.uid();
+ v_balance bigint;
+begin
+ if v_user_id is null then raise exception 'कृपया पहले Login करें'; end if;
+ if coalesce(trim(p_service_name),'') = '' then raise exception 'Service का नाम जरूरी है'; end if;
+
+ insert into public.wallet_accounts(user_id,balance_points)
+ values(v_user_id,0) on conflict(user_id) do nothing;
+
+ select balance_points into v_balance
+ from public.wallet_accounts
+ where user_id=v_user_id
+ for update;
+
+ if coalesce(v_balance,0) < 10 then
+  raise exception 'Wallet में पर्याप्त Points नहीं हैं। इस Service के लिए 10 Points चाहिए।';
+ end if;
+
+ update public.wallet_accounts
+ set balance_points=balance_points-10,updated_at=now()
+ where user_id=v_user_id;
+
+ insert into public.wallet_transactions(user_id,points,transaction_type,description)
+ values(v_user_id,10,'debit','Service charge: '||left(trim(p_service_name),120));
+
+ return v_balance-10;
+end;
+$$;
+revoke all on function public.charge_service_access(text) from public;
+grant execute on function public.charge_service_access(text) to authenticated;
