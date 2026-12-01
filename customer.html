@@ -59,6 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <h3>RETAILER MENU</h3>
 <button class="active" data-page="home">🏠 Dashboard</button>
 <button data-page="services">📋 All Services</button>
+<button data-page="rtpsCertificates">📄 RTPS Certificate</button>
 <button data-page="applications">📁 My Applications</button>
 <button data-page="payments">💳 Payment History</button>
 <button data-page="wallet">⭐ Wallet Points</button>
@@ -112,6 +113,21 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <p>इस सेवा का आधिकारिक आवेदन लिंक अभी Admin Panel में नहीं जोड़ा गया है। कृपया सहायता के लिए Admin से संपर्क करें।</p>
 <button class="primary" id="backServices">Back to Services</button>
 </div></section>
+<section class="page" id="rtpsCertificates">
+ <h2 class="section-title">Bihar RTPS Certificate Download</h2>
+ <div class="panel">
+  <h3>Jaati / Aay / Niwas Certificate</h3>
+  <p>Certificate type aur ServicePlus Reference Number bharein. Official Bihar ServicePlus website khulegi; wahan CAPTCHA verify karke asli certificate PDF download karein.</p>
+  <div class="notice">Yeh official certificate banata ya verify nahi karta. CAPTCHA aapko khud bharna hoga. Reference Number official portal par manually enter karein. Service access fee: 10 Wallet Points (₹10).</div>
+  <div class="field"><label for="rtpsType">Certificate Type</label><select id="rtpsType" style="width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px;background:white"><option value="Jaati Praman Patra">Jaati Praman Patra</option><option value="Aay Praman Patra">Aay Praman Patra</option><option value="Niwas Praman Patra">Niwas Praman Patra</option></select></div>
+  <div class="field"><label for="rtpsReference">ServicePlus Reference Number</label><input id="rtpsReference" type="text" maxlength="80" placeholder="Reference Number yahan likhein"></div>
+  <button class="primary" id="rtpsOpenOfficial" type="button">₹10 देकर Official Download Page खोलें</button>
+  <p class="notice">Official page par Reference Number aur CAPTCHA bharkar PDF download karein. Phir yahan wapas aakar PDF upload karein.</p>
+  <form id="rtpsUploadForm"><div class="field"><label for="rtpsPdf">Downloaded Original Certificate PDF (max 10 MB)</label><input id="rtpsPdf" type="file" accept="application/pdf" required></div><button class="primary" id="rtpsUploadButton" type="submit">PDF ko Mere Portal Mein Save Karein</button></form>
+  <div id="rtpsMessage" class="notice" role="status" style="margin-top:14px">Uploaded certificates private rahenge aur sirf aapke account se khulenge.</div>
+ </div>
+ <div class="panel"><h3>Mere Saved Certificates</h3><div id="rtpsSavedFiles" class="empty">Saved PDFs load ho rahe hain...</div></div>
+</section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -301,6 +317,58 @@ document.getElementById("walletTopupForm").addEventListener("submit",async e=>{
  }catch(err){message.textContent=err.message||"Payment request जमा नहीं हुआ।";}
  finally{btn.disabled=false;btn.textContent="Payment Details जमा करें";}
 });
+async function openRtpsOfficialPage(){
+ const type=document.getElementById("rtpsType").value,reference=document.getElementById("rtpsReference").value.trim(),message=document.getElementById("rtpsMessage");
+ if(!reference){alert("Pehle ServicePlus Reference Number bharein.");document.getElementById("rtpsReference").focus();return;}
+ if(!window.confirm(type+" download ke liye 10 Wallet Points (₹10) katenge. Official website par CAPTCHA aapko khud bharna hoga. Kya aage badhein?"))return;
+ const tab=window.open("about:blank","_blank");
+ if(!tab){alert("Naya tab block ho gaya. Pop-ups allow karke dobara koshish karein. Koi Points nahi kate.");return;}
+ tab.document.write("<p style='font-family:Arial;padding:24px'>Wallet se 10 Points verify ho rahe hain...</p>");
+ const button=document.getElementById("rtpsOpenOfficial");button.disabled=true;button.textContent="Processing...";
+ try{
+  const {error}=await supabaseClient.rpc("charge_service_access",{p_service_name:type+" Certificate Download"});
+  if(error)throw error;
+  await loadWallet();
+  tab.location.href="https://serviceonline.bihar.gov.in/officials/t/L2MYA/7FFDE87D";
+  message.textContent="10 Points kat gaye. Official ServicePlus page khul gaya. Reference Number aur CAPTCHA bharkar PDF download karein, phir yahan upload karein.";
+ }catch(err){tab.close();alert(err.message||"Wallet charge nahi hua. Balance aur SQL setup check karein.");}
+ finally{button.disabled=false;button.textContent="₹10 देकर Official Download Page खोलें";}
+}
+document.getElementById("rtpsOpenOfficial").addEventListener("click",openRtpsOfficialPage);
+
+document.getElementById("rtpsUploadForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const message=document.getElementById("rtpsMessage"),button=document.getElementById("rtpsUploadButton"),file=document.getElementById("rtpsPdf").files[0],reference=document.getElementById("rtpsReference").value.trim(),type=document.getElementById("rtpsType").value;
+ if(!file||file.type!=="application/pdf"){message.textContent="Kripya original PDF file select karein.";return;}
+ if(file.size>10*1024*1024){message.textContent="PDF 10 MB se chhoti honi chahiye.";return;}
+ const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user){message.textContent="Session expire ho gaya. Dobara Login karein.";return;}
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"certificate.pdf",path=user.id+"/rtps-certificates/"+Date.now()+"-"+safeName;
+ button.disabled=true;button.textContent="PDF Save ho rahi hai...";
+ try{
+  const {error}=await supabaseClient.storage.from("application-documents").upload(path,file,{contentType:"application/pdf",upsert:false});
+  if(error)throw error;
+  document.getElementById("rtpsPdf").value="";
+  message.textContent=type+" PDF private storage mein save ho gayi. Reference Number: "+reference;
+  await loadRtpsCertificates();
+ }catch(err){message.textContent="PDF save nahi hui: "+(err.message||"Unknown error");}
+ finally{button.disabled=false;button.textContent="PDF ko Mere Portal Mein Save Karein";}
+});
+async function loadRtpsCertificates(){
+ const box=document.getElementById("rtpsSavedFiles");if(!box)return;
+ const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user)return;
+ const {data,error}=await supabaseClient.storage.from("application-documents").list(user.id+"/rtps-certificates",{limit:50,sortBy:{column:"created_at",order:"desc"}});
+ if(error){box.textContent="Saved PDFs load nahi hue: "+error.message;return;}
+ const files=(data||[]).filter(x=>x.name&&!x.name.startsWith("."));
+ if(!files.length){box.textContent="Abhi koi certificate PDF save nahi hai.";return;}
+ box.innerHTML="";
+ for(const file of files){
+  const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #edf0f5;flex-wrap:wrap";
+  const name=document.createElement("span");name.textContent=file.name;name.style.cssText="font-size:13px;overflow-wrap:anywhere;flex:1";
+  const btn=document.createElement("button");btn.className="primary";btn.type="button";btn.textContent="PDF Dekhein";
+  btn.addEventListener("click",async()=>{const signed=await supabaseClient.storage.from("application-documents").createSignedUrl(user.id+"/rtps-certificates/"+file.name,60);if(signed.error){alert(signed.error.message);return;}window.open(signed.data.signedUrl,"_blank","noopener");});
+  row.append(name,btn);box.append(row);
+ }
+}
 async function startDashboard(){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error||!data.user){window.location.href="auth.html";return;}
@@ -313,6 +381,7 @@ async function startDashboard(){
  await renderServices();
  await loadMyApplications();
  await loadWallet();
+ await loadRtpsCertificates();
 }
 
 async function loadMyApplications(){
