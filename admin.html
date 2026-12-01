@@ -299,9 +299,27 @@ function showPage(id,button){
  document.getElementById("sidebar").classList.remove("open");
 }
 
-function toggleMenu(){
- document.getElementById("sidebar").classList.toggle("open");
+function toggleMenu(event){
+ if(event)event.stopPropagation();
+ const sidebar=document.getElementById("sidebar");
+ const button=document.getElementById("adminMenuButton");
+ const isOpen=sidebar.classList.toggle("open");
+ if(button)button.setAttribute("aria-expanded",String(isOpen));
 }
+document.addEventListener("click",event=>{
+ const sidebar=document.getElementById("sidebar");
+ const button=document.getElementById("adminMenuButton");
+ if(sidebar?.classList.contains("open")&&!sidebar.contains(event.target)&&!button?.contains(event.target)){
+  sidebar.classList.remove("open");
+  button?.setAttribute("aria-expanded","false");
+ }
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  document.getElementById("sidebar")?.classList.remove("open");
+  document.getElementById("adminMenuButton")?.setAttribute("aria-expanded","false");
+ }
+});
 
 function escapeHtml(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({
