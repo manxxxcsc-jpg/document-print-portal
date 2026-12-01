@@ -47,7 +47,9 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url ?: return false
-                if (url.scheme == "https" && url.host == portalHost) return false
+                // Keep all normal web pages (portal, government sites, banks, payment pages)
+                // inside the app's WebView. Only hand off app/deep-link schemes to Android.
+                if (url.scheme == "https" || url.scheme == "http") return false
                 openExternal(url)
                 return true
             }
