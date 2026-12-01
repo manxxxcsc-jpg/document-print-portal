@@ -6,6 +6,8 @@
     <application
         android:allowBackup="false"
         android:label="${appLabel}"
+        android:icon="@drawable/dpp_launcher"
+        android:roundIcon="@drawable/dpp_launcher"
         android:usesCleartextTraffic="false"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
