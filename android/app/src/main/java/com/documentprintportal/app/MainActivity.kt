@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.graphics.Color
 import android.view.WindowManager
+import android.view.View
 import android.os.Environment
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
@@ -27,12 +28,15 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Keep Android status/navigation bars visible above the app content.
-        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        window.statusBarColor = Color.rgb(7, 27, 73)
-        window.navigationBarColor = Color.rgb(7, 27, 73)
+        // Immersive full-screen hides status bar, network/battery icons and notifications.
+        window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN)
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = 0
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        )
         webView = WebView(this)
         setContentView(webView)
 
@@ -53,6 +57,11 @@ class MainActivity : Activity() {
         }
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                view?.evaluateJavascript(DPP_LOADING_SCRIPT, null)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url ?: return false
                 // Keep all normal web pages (portal, government sites, banks, payment pages)
@@ -110,6 +119,39 @@ class MainActivity : Activity() {
             webView.restoreState(savedInstanceState)
         }
     }
+
+
+    private val DPP_LOADING_SCRIPT = """
+        (function () {
+          if (window.__dppLoaderInstalled) { var old=document.getElementById('dpp-native-loader'); if(old) old.style.display='none'; return; }
+          window.__dppLoaderInstalled = true;
+          var style=document.createElement('style');
+          style.textContent =
+            '#dpp-native-loader{position:fixed;inset:0;z-index:2147483647;background:rgba(4,18,48,.78);display:none;align-items:center;justify-content:center;pointer-events:none;backdrop-filter:blur(3px)}' +
+            '.dpp-loader-core{width:112px;height:112px;position:relative;display:grid;place-items:center}' +
+            '.dpp-loader-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,#26e68a 32%,#a5ffd0 39%,transparent 52% 68%,#18b978 82%,transparent 94%);animation:dppSpin .85s linear infinite;filter:drop-shadow(0 0 8px #21df8b)}' +
+            '.dpp-loader-ring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#071b49}' +
+            '.dpp-loader-logo{position:relative;width:70px;height:70px;border-radius:20px;background:linear-gradient(145deg,#123d82,#071b49);border:1px solid #54f0a7;display:grid;place-items:center;color:#fff;font:bold 25px Arial;letter-spacing:-2px;box-shadow:0 0 22px #20df8b88}' +
+            '.dpp-loader-caption{position:absolute;top:126px;color:#fff;font:600 12px Arial;letter-spacing:2px;text-shadow:0 1px 5px #000}' +
+            '@keyframes dppSpin{to{transform:rotate(360deg)}}';
+          document.head.appendChild(style);
+          var overlay=document.createElement('div'); overlay.id='dpp-native-loader';
+          overlay.innerHTML='<div class="dpp-loader-core"><div class="dpp-loader-ring"></div><div class="dpp-loader-logo">DPP</div><div class="dpp-loader-caption">PROCESSING...</div></div>';
+          document.body.appendChild(overlay);
+          var timer=null;
+          function show(){overlay.style.display='flex';if(timer)clearTimeout(timer);timer=setTimeout(hide,20000);}
+          function hide(){overlay.style.display='none';if(timer)clearTimeout(timer);timer=null;}
+          window.__dppShowLoader=show; window.__dppHideLoader=hide;
+          document.addEventListener('click',function(e){
+            var target=e.target && e.target.closest ? e.target.closest('a,button,[role="button"],input[type="submit"],input[type="button"],.service,.featured-card') : null;
+            if(!target || target.disabled || target.getAttribute('aria-disabled')==='true') return;
+            show();
+          },true);
+          document.addEventListener('submit',function(){show();},true);
+          window.addEventListener('pageshow',hide);
+          window.addEventListener('load',hide);
+        })();
+    """.trimIndent()
 
     private fun openExternal(uri: Uri) {
         try {
