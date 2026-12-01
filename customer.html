@@ -56,6 +56,20 @@ body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .field{margin-bottom:15px}.notice{padding:13px;background:#fff6df;color:#815b0a;border-radius:8px;font-size:13px;line-height:1.5}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5}th{background:#f7f9fc}
 .empty{color:#8490a3;text-align:center;padding:25px}
+.epfo-panel{border:1px solid #dbe6f5;background:linear-gradient(135deg,#fff,#f4f8ff);margin:18px 0}
+.epfo-heading{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.epfo-heading img,.epfo-logo-fallback{width:62px;height:62px;object-fit:contain;border-radius:50%;background:#fff;border:1px solid #dce5f2;padding:5px;flex-shrink:0}
+.epfo-logo-fallback{place-items:center;color:#123b79;font-weight:800;font-size:14px}
+.epfo-heading h3{margin:0 0 5px;color:#123b79;font-size:17px}
+.epfo-heading p{margin:0;color:#667085;font-size:12px}
+.epfo-check-button{width:100%;padding:13px;font-size:15px}
+.epfo-status{margin-top:12px}
+.epfo-result{margin-top:12px;padding:16px;border-radius:10px;background:#e8f8ef;border:1px solid #bce8cd;color:#075d36}
+.epfo-result strong{display:block;font-size:12px;margin-bottom:5px}
+.epfo-result span{font-size:27px;font-weight:800}
+.epfo-links{margin-top:12px;font-size:13px}
+.epfo-links a{color:#0d438f;font-weight:bold;text-decoration:none}
+.epfo-note{font-size:11px!important;color:#77849a!important;line-height:1.5;margin:10px 0 0}
 @media(max-width:800px){.layout{display:block}.sidebar{display:none}.mobile-header-actions{display:flex;order:-1}.header{height:60px;padding:0 12px;gap:8px}.brand{font-size:13px;max-width:calc(100% - 70px);text-align:right}#logoutButton{display:none}.main{padding:15px}.stats{grid-template-columns:1fr 1fr}.services{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
 @media(max-width:430px){.services{grid-template-columns:1fr 1fr;gap:9px}.service{padding:13px}.service h3{font-size:14px}.service p{font-size:12px}.welcome h2{font-size:19px}.stats{gap:9px}.stat{padding:13px}.brand{font-size:14px}}
 </style>
@@ -94,6 +108,18 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <main class="main">
 <section class="page active" id="home">
 <div class="welcome"><h2>Welcome, <span id="welcomeName">Retailer</span>!</h2><p>आपके DOCUMENT PRINT PORTAL में आपका स्वागत है।</p></div>
+<div class="panel epfo-panel" id="epfoBalancePanel">
+ <div class="epfo-heading">
+  <img id="epfoOfficialLogo" src="https://www.epfindia.gov.in/site_docs/images/epfo_logo.png" alt="EPFO Official Logo" onerror="this.style.display='none';document.getElementById('epfoLogoFallback').style.display='grid'">
+  <div id="epfoLogoFallback" class="epfo-logo-fallback" style="display:none">EPFO</div>
+  <div><h3>EPFO PF Balance Check</h3><p>UAN se linked mobile number se missed call karke PF balance check karein.</p></div>
+ </div>
+ <button class="primary epfo-check-button" id="epfoBalanceButton" type="button" onclick="startEpfoBalanceCheck()">PF Balance Check</button>
+ <div id="epfoBalanceStatus" class="notice epfo-status" role="status" aria-live="polite">Button dabane par missed-call dialer khulega. Call ke baad EPFO SMS ka intezar karein.</div>
+ <div id="epfoBalanceResult" class="epfo-result" style="display:none"></div>
+ <div class="epfo-links"><a href="https://passbook.epfindia.gov.in/MemberPassBook/login" target="_blank" rel="noopener">EPFO Official Passbook</a> · <a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener">EPFO Website</a></div>
+ <p class="epfo-note">Automatic balance dikhane ke liye SMS permission zaroori hai. SMS sirf EPFO balance message ke liye app mein process hoga; SMS server par save nahi hoga. Agar automatic reading kaam na kare, official passbook kholen.</p>
+</div>
 <div class="stats">
 <div class="stat"><span>Total Applications</span><h2 id="totalApplications">0</h2></div>
 <div class="stat"><span>Pending Applications</span><h2 id="pendingApplications">0</h2></div>
@@ -297,6 +323,50 @@ document.addEventListener("click",async event=>{
  if(!/^https:\/\//i.test(url||"")){alert("यह सरकारी लिंक सही नहीं है।");return;}
  await chargeAndContinue(button.getAttribute("data-paid-name")||"Service",url,button);
 });
+
+
+let epfoWaitTimer=null;
+function setEpfoStatus(message){const el=document.getElementById("epfoBalanceStatus");if(el)el.textContent=message;}
+function startEpfoBalanceCheck(){
+ const button=document.getElementById("epfoBalanceButton"),result=document.getElementById("epfoBalanceResult");
+ if(epfoWaitTimer){clearTimeout(epfoWaitTimer);epfoWaitTimer=null;}
+ if(result){result.style.display="none";result.textContent="";}
+ if(!window.DPPAndroid||typeof window.DPPAndroid.startEpfoMissedCall!=="function"){
+  setEpfoStatus("Is feature ke automatic SMS reading ke liye updated DPP Retailer Android APK install karein. Abhi aap official EPFO Passbook khol sakte hain.");
+  return;
+ }
+ button.disabled=true;button.textContent="Processing...";
+ setEpfoStatus("SMS permission check ho rahi hai. Permission milne ke baad missed-call dialer khulega. UAN se linked SIM se call karein.");
+ try{window.DPPAndroid.startEpfoMissedCall();}catch(e){button.disabled=false;button.textContent="PF Balance Check";setEpfoStatus("Missed call start nahi ho paya. Official Passbook ka option neeche diya hai.");}
+}
+window.onEpfoSmsPermissionDenied=function(){
+ const button=document.getElementById("epfoBalanceButton");button.disabled=false;button.textContent="PF Balance Check";
+ setEpfoStatus("SMS permission nahi mili. Aap official EPFO Passbook se balance dekh sakte hain.");
+};
+window.onEpfoDialerOpened=function(){
+ setEpfoStatus("Dialer khul gaya hai. 9966044425 par call karke disconnect karein. Ab EPFO ke SMS ka intezar ho raha hai...");
+ epfoWaitTimer=setTimeout(()=>{const button=document.getElementById("epfoBalanceButton");button.disabled=false;button.textContent="PF Balance Check";setEpfoStatus("Abhi EPFO SMS nahi mila. UAN-linked mobile aur network check karke dobara try karein, ya Official Passbook kholen.");},120000);
+};
+window.onEpfoSmsReceived=function(message){
+ if(epfoWaitTimer){clearTimeout(epfoWaitTimer);epfoWaitTimer=null;}
+ const button=document.getElementById("epfoBalanceButton"),result=document.getElementById("epfoBalanceResult");
+ button.disabled=false;button.textContent="PF Balance Check";
+ const text=String(message||"").replace(/\s+/g," ");
+ const total=text.match(/(?:total\s*(?:available\s*)?balance|available\s*balance|pf\s*balance)[^\d₹]{0,35}₹?\s*([\d,]+(?:\.\d{1,2})?)/i);
+ let amount=total?Number(total[1].replace(/,/g,"")):NaN;
+ if(!Number.isFinite(amount)){
+  const ee=text.match(/(?:employee|ee)\s*share[^\d₹]{0,35}₹?\s*([\d,]+(?:\.\d{1,2})?)/i);
+  const er=text.match(/(?:employer|er)\s*share[^\d₹]{0,35}₹?\s*([\d,]+(?:\.\d{1,2})?)/i);
+  if(ee&&er)amount=Number(ee[1].replace(/,/g,""))+Number(er[1].replace(/,/g,""));
+ }
+ if(Number.isFinite(amount)&&amount>=0){
+  result.style.display="block";
+  result.innerHTML="<strong>TOTAL AVAILABLE PF BALANCE</strong><span>₹"+amount.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+"</span><div style='font-size:11px;margin-top:6px'>EPFO SMS se read kiya gaya. Latest details ke liye official passbook check karein.</div>";
+  setEpfoStatus("EPFO ka balance SMS mil gaya aur balance app mein dikha diya gaya hai.");
+ }else{
+  setEpfoStatus("EPFO SMS mil gaya, lekin uska balance format automatically samajh nahi aaya. Sahi total ke liye neeche Official Passbook kholen.");
+ }
+};
 
 document.getElementById("backServices").addEventListener("click",()=>showPage("services"));
 async function performLogout(){
