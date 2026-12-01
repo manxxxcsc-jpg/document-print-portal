@@ -83,37 +83,39 @@ const SUPABASE_URL="https://qgoqvfvptowcvgmasjqw.supabase.co";
 const SUPABASE_KEY="sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* फिलहाल आपके पुराने All Services में मौजूद सभी सेवाएँ यहाँ एक ही सूची में रखी गई हैं।
-   इसी सूची से Home Dashboard और All Services दोनों भरते हैं। */
-const ALL_SERVICES=[
- {name:"PAN Card",icon:"🪪",description:"PAN कार्ड आवेदन सहायता"},
- {name:"Aadhaar Services",icon:"🆔",description:"आधार से संबंधित सहायता"},
- {name:"Voter ID",icon:"🗳️",description:"मतदाता पहचान पत्र सहायता"},
- {name:"Driving Licence / RC",icon:"🚘",description:"ड्राइविंग लाइसेंस और वाहन दस्तावेज सहायता"},
- {name:"IPPB BC Application",icon:"📘",description:"IPPB BC आवेदन सहायता"},
- {name:"DigiLocker",icon:"📚",description:"डिजिटल दस्तावेज सहायता"},
- {name:"Print Services",icon:"🖨️",description:"प्रिंट और स्कैन सहायता"},
- {name:"Bill Payment",icon:"💡",description:"बिल भुगतान सहायता"}
-];
-
+let ALL_SERVICES=[];
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const selected=document.getElementById(page);if(selected)selected.classList.add("active");
  document.querySelectorAll(".sidebar button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
 }
 document.querySelectorAll(".sidebar button").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
-
-function renderServices(){
+async function renderServices(){
  const home=document.getElementById("homeServices"),all=document.getElementById("allServices");
- home.replaceChildren();all.replaceChildren();
- ALL_SERVICES.forEach(service=>{
-  [home,all].forEach(container=>{
+ home.innerHTML='<div class="empty">सेवाएँ लोड हो रही हैं...</div>';
+ all.innerHTML='<div class="empty">सेवाएँ लोड हो रही हैं...</div>';
+ const {data,error}=await supabaseClient.from("portal_services").select("id,name,icon,description,form_url,enabled,sort_order").eq("enabled",true).order("sort_order",{ascending:true});
+ if(error){
+  const message='सेवाएँ लोड नहीं हुईं: '+escapeHtml(error.message);
+  home.innerHTML='<div class="empty">'+message+'</div>';all.innerHTML='<div class="empty">'+message+'</div>';return;
+ }
+ ALL_SERVICES=data||[];
+ [home,all].forEach(container=>{
+  container.replaceChildren();
+  if(!ALL_SERVICES.length){container.innerHTML='<div class="empty">अभी कोई चालू Service उपलब्ध नहीं है।</div>';return;}
+  ALL_SERVICES.forEach(service=>{
    const card=document.createElement("div");card.className="service";
-   const icon=document.createElement("div");icon.className="icon";icon.textContent=service.icon;
-   const title=document.createElement("h3");title.textContent=service.name;
-   const desc=document.createElement("p");desc.textContent=service.description;
+   const icon=document.createElement("div");icon.className="icon";icon.textContent=service.icon||"📄";
+   const title=document.createElement("h3");title.textContent=service.name||"Service";
+   const desc=document.createElement("p");desc.textContent=service.description||"Service details";
    const btn=document.createElement("button");btn.textContent="Apply Now";
-   btn.addEventListener("click",()=>{document.getElementById("selectedService").textContent=service.name;showPage("serviceRequest");});
+   btn.addEventListener("click",()=>{
+    const url=String(service.form_url||"").trim();
+    if(/^https?:\/\//i.test(url)){window.open(url,"_blank","noopener,noreferrer");return;}
+    document.getElementById("selectedService").textContent=service.name||"Selected Service";
+    showPage("serviceRequest");
+   });
    card.append(icon,title,desc,btn);container.append(card);
   });
  });
@@ -133,7 +135,7 @@ async function startDashboard(){
  document.getElementById("profileName").value=name;
  document.getElementById("profileEmail").value=user.email||"";
  document.getElementById("profileMobile").value=metadata.mobile||"";
- renderServices();
+ await renderServices();
 }
 startDashboard();
 </script>
