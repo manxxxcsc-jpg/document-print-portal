@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087443">
+<title>Distributor Panel | DOCUMENT PRINT PORTAL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#172b22;font-family:Arial,"Noto Sans Devanagari",sans-serif}
+.topbar{height:66px;background:#075b36;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #1233}
+.brand{font-size:18px;font-weight:800;letter-spacing:.3px}.brand small{display:block;font-size:10px;font-weight:500;opacity:.8;letter-spacing:1.2px;margin-top:3px}
+.user{font-size:13px;display:flex;align-items:center;gap:12px}.avatar{width:34px;height:34px;border-radius:50%;background:#d8f3e4;color:#075b36;display:grid;place-items:center;font-weight:bold}
+.layout{display:flex;min-height:calc(100vh - 66px)}.sidebar{width:245px;background:#fff;border-right:1px solid #e1ebe5;padding:18px 12px;flex-shrink:0}
+.profile{background:#e9f7ef;border-radius:12px;padding:14px;margin:0 4px 18px}.profile b{display:block;color:#075b36}.profile span{font-size:12px;color:#648071}
+.navtitle{font-size:10px;color:#8a9b91;font-weight:bold;letter-spacing:1px;padding:10px 12px 7px}
+.nav button{width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:9px;color:#52665b;font-size:14px;cursor:pointer;margin:2px 0}
+.nav button:hover,.nav button.active{background:#e7f6ed;color:#087443;font-weight:700}.nav button i{display:inline-block;width:25px;font-style:normal}
+.main{padding:25px;width:calc(100% - 245px);max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.heading h1{font-size:23px;margin:0;color:#173c2a}.heading p{margin:6px 0 0;color:#7a8d82;font-size:13px}
+.btn{border:0;border-radius:8px;background:#087443;color:white;padding:10px 15px;font-weight:700;cursor:pointer}.btn.light{background:#e5f4eb;color:#087443}.btn.red{background:#c43e3e}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}.card{background:#fff;border:1px solid #e6eee9;border-radius:13px;padding:18px;box-shadow:0 3px 12px #15351b08}.statlabel{font-size:12px;color:#7b8c82}.stat{font-size:25px;font-weight:800;color:#174c31;margin:9px 0 4px}.hint{font-size:11px;color:#8b9a91}
+.panel{background:#fff;border:1px solid #e6eee9;border-radius:13px;padding:18px;margin-bottom:18px}.panel h3{margin:0 0 15px;font-size:16px;color:#234c35}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.quick button{background:#f5faf7;border:1px solid #e2eee6;border-radius:10px;padding:17px;text-align:left;color:#24563a;font-weight:700;cursor:pointer}.quick button span{display:block;font-size:12px;font-weight:400;color:#829187;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf1ee}th{color:#718379;font-size:11px;background:#f8fbf9}td{color:#3e5147}.status{padding:5px 9px;border-radius:20px;background:#e5f6eb;color:#087443;font-size:11px;font-weight:bold}.muted{color:#91a097}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.service{border:1px solid #e3ece6;border-radius:11px;padding:15px;background:#fff}.service .ico{font-size:24px}.service h4{margin:9px 0 5px}.service p{margin:0;color:#829187;font-size:12px;min-height:30px}.service .btn{margin-top:12px;width:100%}
+.formrow{display:flex;gap:10px;margin-bottom:13px;flex-wrap:wrap}.formrow input,.formrow select{padding:11px;border:1px solid #dce7df;border-radius:8px;min-width:180px;flex:1}
+.notice{padding:13px;background:#f0f8f3;border-left:4px solid #15945b;border-radius:7px;color:#42634f;font-size:13px;margin-bottom:16px}
+.empty{text-align:center;padding:30px;color:#8a9a90;font-size:13px}
+@media(max-width:900px){.sidebar{width:205px}.main{width:calc(100% - 205px);padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.service-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.topbar{padding:0 13px}.brand{font-size:15px}.user .uname{display:none}.layout{display:block}.sidebar{width:100%;padding:8px;border-right:0;border-bottom:1px solid #e1ebe5;overflow-x:auto}.profile,.navtitle{display:none}.nav{display:flex;min-width:max-content;gap:4px}.nav button{width:auto;padding:10px;font-size:12px}.nav button i{width:auto;margin-right:4px}.main{width:100%;padding:16px}.heading h1{font-size:20px}.cards{gap:9px}.card{padding:13px}.stat{font-size:21px}.quick{grid-template-columns:1fr 1fr}.service-grid{grid-template-columns:1fr 1fr}.panel{overflow-x:auto}table{min-width:520px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">DOCUMENT PRINT PORTAL <small>DISTRIBUTOR MANAGEMENT PANEL</small></div>
+  <div class="user"><span class="uname">Distributor Account</span><div class="avatar">D</div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="profile"><b>Distributor Panel</b><span>Welcome back, Distributor</span></div>
+  <div class="navtitle">MAIN MENU</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard"><i>▦</i>Dashboard</button>
+    <button data-page="retailers"><i>♙</i>My Retailers</button>
+    <button data-page="services"><i>▣</i>All Services</button>
+    <button data-page="orders"><i>▤</i>Orders</button>
+    <button data-page="commission"><i>₹</i>Commission</button>
+    <button data-page="wallet"><i>◉</i>Wallet & Payments</button>
+    <button data-page="reports"><i>▥</i>Reports</button>
+    <button data-page="profilepage"><i>⚙</i>My Profile</button>
+  </nav>
+</aside>
+<main class="main">
+<section class="page active" id="dashboard">
+ <div class="heading"><div><h1>Distributor Dashboard</h1><p>आपके बिज़नेस का पूरा विवरण एक जगह</p></div><button class="btn light" onclick="showPage('services')">View Services</button></div>
+ <div class="cards">
+  <div class="card"><div class="statlabel">Total Retailers</div><div class="stat" id="retailerCount">—</div><div class="hint">आपके जुड़े Retailers</div></div>
+  <div class="card"><div class="statlabel">Total Orders</div><div class="stat">—</div><div class="hint">सभी Retailer Orders</div></div>
+  <div class="card"><div class="statlabel">Total Commission</div><div class="stat">₹ —</div><div class="hint">कुल कमीशन</div></div>
+  <div class="card"><div class="statlabel">Wallet Balance</div><div class="stat">₹ —</div><div class="hint">उपलब्ध बैलेंस</div></div>
+ </div>
+ <div class="panel"><h3>Quick Access</h3><div class="quick">
+  <button onclick="showPage('retailers')">♙ Manage Retailers<span>Retailer list और status देखें</span></button>
+  <button onclick="showPage('services')">▣ Browse Services<span>उपलब्ध सेवाएँ खोलें</span></button>
+  <button onclick="showPage('wallet')">₹ Wallet Details<span>बैलेंस और भुगतान देखें</span></button>
+ </div></div>
+ <div class="panel"><h3>Recent Orders</h3><div class="empty">अभी कोई Order Data उपलब्ध नहीं है। Supabase कनेक्शन के बाद यहाँ वास्तविक Orders दिखेंगे।</div></div>
+</section>
+<section class="page" id="retailers">
+ <div class="heading"><div><h1>My Retailers</h1><p>आपके Distributor Account से जुड़े Retailers</p></div></div>
+ <div class="notice">Retailer जोड़ना, हटाना और उनके Login/Status को नियंत्रित करना Admin और Database permissions से जोड़ा जाएगा।</div>
+ <div class="panel"><h3>Retailer List</h3><div class="empty">अभी Retailer की सूची उपलब्ध नहीं है। Database integration के बाद यहाँ जुड़े Retailers दिखाई देंगे।</div></div>
+</section>
+<section class="page" id="services">
+ <div class="heading"><div><h1>All Services</h1><p>Admin द्वारा चालू की गई सेवाएँ</p></div><button class="btn light" onclick="loadServices()">Refresh</button></div>
+ <div class="notice">यहाँ Admin Panel में चालू की गई सेवाएँ दिखाई जाएँगी। किसी सेवा का Form Link सेट न होने पर वह अभी नहीं खुलेगी।</div>
+ <div class="service-grid" id="serviceGrid"><div class="empty">Services लोड हो रही हैं...</div></div>
+</section>
+<section class="page" id="orders">
+ <div class="heading"><div><h1>Orders</h1><p>आपके और आपके Retailers के Service Orders</p></div></div>
+ <div class="panel"><h3>Order History</h3><div class="empty">Order records अभी उपलब्ध नहीं हैं।</div></div>
+</section>
+<section class="page" id="commission">
+ <div class="heading"><div><h1>Commission</h1><p>आपकी कमाई और कमीशन का विवरण</p></div></div>
+ <div class="cards"><div class="card"><div class="statlabel">Total Commission</div><div class="stat">₹ —</div></div><div class="card"><div class="statlabel">Paid Commission</div><div class="stat">₹ —</div></div><div class="card"><div class="statlabel">Pending Commission</div><div class="stat">₹ —</div></div><div class="card"><div class="statlabel">This Month</div><div class="stat">₹ —</div></div></div>
+ <div class="panel"><h3>Commission History</h3><div class="empty">कमीशन रिकॉर्ड Database से जोड़े जाने के बाद दिखेंगे।</div></div>
+</section>
+<section class="page" id="wallet">
+ <div class="heading"><div><h1>Wallet & Payments</h1><p>Wallet balance और transaction details</p></div></div>
+ <div class="cards"><div class="card"><div class="statlabel">Available Balance</div><div class="stat">₹ —</div></div><div class="card"><div class="statlabel">Total Credit</div><div class="stat">₹ —</div></div><div class="card"><div class="statlabel">Total Debit</div><div class="stat">₹ —</div></div><div class="card"><div class="statlabel">Pending Payout</div><div class="stat">₹ —</div></div></div>
+ <div class="panel"><h3>Transactions</h3><div class="empty">अभी कोई Transaction उपलब्ध नहीं है।</div></div>
+</section>
+<section class="page" id="reports">
+ <div class="heading"><div><h1>Reports</h1><p>Retailer, Order और Commission Reports</p></div></div>
+ <div class="panel"><h3>Business Reports</h3><div class="empty">Reports वास्तविक डेटा कनेक्ट होने के बाद उपलब्ध होंगी।</div></div>
+</section>
+<section class="page" id="profilepage">
+ <div class="heading"><div><h1>My Profile</h1><p>Distributor account information</p></div></div>
+ <div class="panel"><h3>Account Details</h3><div class="empty">Profile details सुरक्षित रूप से Database से लोड किए जाएँगे।</div></div>
+</section>
+</main>
+</div>
+<script>
+const navButtons=document.querySelectorAll('.nav button');
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+navButtons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function loadServices(){
+ const grid=document.getElementById('serviceGrid');
+ let items=[];
+ try{items=JSON.parse(localStorage.getItem('dpp_admin_services')||'[]')}catch(e){}
+ items=items.filter(s=>s.enabled!==false);
+ if(!items.length){grid.innerHTML='<div class="empty">अभी Admin Panel से कोई चालू Service उपलब्ध नहीं है।</div>';return;}
+ grid.innerHTML=items.map(s=>{
+  const name=String(s.name||'Service').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const desc=String(s.description||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon=String(s.icon||'📄').replace(/[<>&"']/g,'');
+  const link=String(s.link||s.formLink||'');
+  return `<article class="service"><div class="ico">${icon}</div><h4>${name}</h4><p>${desc||'Service details'}</p><button class="btn" ${link?'':'disabled style="opacity:.5"'} onclick='openService(${JSON.stringify(link)})'>Open Service</button></article>`;
+ }).join('');
+}
+function openService(link){if(!link){alert('इस Service का Form Link अभी Admin ने सेट नहीं किया है।');return;}if(!/^https?:\/\//i.test(link)){alert('Service Form Link सही URL नहीं है।');return;}window.open(link,'_blank','noopener');}
+loadServices();
+</script>
+</body>
+</html>
