@@ -62,8 +62,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div class="services" id="homeServices"></div>
 </section>
 <section class="page" id="services"><h2 class="section-title">All Services</h2><div class="services" id="allServices"></div></section>
-<section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><p>आपके आवेदन यहाँ दिखाई देंगे। आवेदन रिकॉर्ड का डेटाबेस कनेक्शन अभी बाकी है।</p><div class="empty">No applications found</div></div></section>
-<section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>आपके भुगतान का विवरण यहाँ दिखाई देगा।</p><div class="empty">No payment records found</div></div></section>
+<section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><div id="myApplications" class="empty">आवेदन लोड हो रहे हैं...</div></div></section>
+<section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>ऑनलाइन पेमेंट गेटवे जुड़ने तक सभी नए आवेदन Pending रहेंगे।</p><div id="myPayments" class="empty">Payment details लोड हो रहे हैं...</div></div></section>
 <section class="page" id="profile"><h2 class="section-title">My Profile</h2><div class="panel"><div class="profile-grid">
 <div class="field"><label>पूरा नाम</label><input id="profileName" readonly></div>
 <div class="field"><label>ईमेल</label><input id="profileEmail" readonly></div>
@@ -101,6 +101,7 @@ function resolveServiceUrl(service){
  const match=rules.find(([pattern])=>pattern.test(n));
  return match?match[1]:"";
 }
+function serviceFormType(name){const n=String(name||"").toLowerCase();if(/bill.?payment|बिल भुगतान|बिजली बिल|water bill|mobile recharge|dth/.test(n))return "bill-payment";if(/digilocker|डिजिलॉकर/.test(n))return "digilocker";if(/print|प्रिंट|pdf scan|फोटो प्रिंट/.test(n))return "print-service";if(/ippb|india post|bc point|csp/.test(n))return "ippb-registration";return "";}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -128,6 +129,7 @@ async function renderServices(){
    const desc=document.createElement("p");desc.textContent=service.description||"Service details";
    const btn=document.createElement("button");btn.textContent="Apply Now";
    btn.addEventListener("click",()=>{
+    const formType=serviceFormType(service.name);if(formType){window.location.href="service-application.html?type="+encodeURIComponent(formType);return;}
     const url=resolveServiceUrl(service);
     if(url){window.open(url,"_blank","noopener,noreferrer");return;}
     document.getElementById("selectedService").textContent=service.name||"Selected Service";
@@ -153,7 +155,24 @@ async function startDashboard(){
  document.getElementById("profileEmail").value=user.email||"";
  document.getElementById("profileMobile").value=metadata.mobile||"";
  await renderServices();
+ await loadMyApplications();
 }
+
+async function loadMyApplications(){
+ const box=document.getElementById("myApplications"),pay=document.getElementById("myPayments");
+ const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user)return;
+ const result=await supabaseClient.from("service_applications").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(result.error){box.textContent="Supabase setup जरूरी है: "+result.error.message;pay.textContent=result.error.message;return;}
+ const rows=result.data||[];
+ document.getElementById("totalApplications").textContent=rows.length;
+ document.getElementById("pendingApplications").textContent=rows.filter(x=>!["completed","rejected"].includes(x.status)).length;
+ document.getElementById("completedApplications").textContent=rows.filter(x=>x.status==="completed").length;
+ const labels={"bill-payment":"Bill Payment","digilocker":"DigiLocker","print-service":"Print Service","ippb-registration":"IPPB Registration"};
+ if(!rows.length){box.innerHTML='<div class="empty">अभी कोई आवेदन नहीं है।</div>';pay.innerHTML='<div class="empty">कोई भुगतान रिकॉर्ड नहीं है।</div>';return;}
+ box.innerHTML='<div style="overflow-x:auto"><table><tr><th>Application ID</th><th>Service</th><th>Status</th><th>Payment</th><th>Date</th></tr>'+rows.map(x=>'<tr><td>'+escapeHtml(x.application_no)+'</td><td>'+escapeHtml(labels[x.service_type]||x.service_type)+'</td><td>'+escapeHtml(x.status)+'</td><td>'+escapeHtml(x.payment_status)+'</td><td>'+new Date(x.created_at).toLocaleDateString("hi-IN")+'</td></tr>').join("")+'</table></div>';
+ pay.innerHTML='<div style="overflow-x:auto"><table><tr><th>Application ID</th><th>Amount</th><th>Status</th></tr>'+rows.map(x=>'<tr><td>'+escapeHtml(x.application_no)+'</td><td>'+(x.payment_amount?'₹'+escapeHtml(x.payment_amount):'Admin पुष्टि करेगा')+'</td><td>'+escapeHtml(x.payment_status)+'</td></tr>').join("")+'</table></div>';
+}
+
 startDashboard();
 </script>
 </body>
