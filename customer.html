@@ -60,11 +60,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div class="stat"><span>Completed Applications</span><h2 id="completedApplications">0</h2></div>
 </div>
 <h2 class="section-title">PAN Card Services</h2>
-<div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><a class="primary" href="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;text-align:center">Apply New PAN Card</a></div>
+<div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><button class="primary" type="button" data-paid-url="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" data-paid-name="Apply New PAN Card">Apply New PAN Card</button></div>
 <h2 class="section-title">All Available Services</h2>
 <div class="services" id="homeServices"></div>
 </section>
-<section class="page" id="services"><h2 class="section-title">All Services</h2><div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><a class="primary" href="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;text-align:center">Apply New PAN Card</a></div><div class="services" id="allServices"></div></section>
+<section class="page" id="services"><h2 class="section-title">All Services</h2><div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><button class="primary" type="button" data-paid-url="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" data-paid-name="Apply New PAN Card">Apply New PAN Card</button></div><div class="services" id="allServices"></div></section>
 <section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><div id="myApplications" class="empty">आवेदन लोड हो रहे हैं...</div></div></section>
 <section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>ऑनलाइन पेमेंट गेटवे जुड़ने तक सभी नए आवेदन Pending रहेंगे।</p><div id="myPayments" class="empty">Payment details लोड हो रहे हैं...</div></div></section><section class="page" id="wallet">
 <h2 class="section-title">My Wallet Points</h2>
@@ -152,17 +152,49 @@ async function renderServices(){
    const title=document.createElement("h3");title.textContent=service.name||"Service";
    const desc=document.createElement("p");desc.textContent=service.description||"Service details";
    const btn=document.createElement("button");btn.textContent="Apply Now";
-   btn.addEventListener("click",()=>{
-    const formType=serviceFormType(service.name);if(formType){window.location.href="service-application.html?type="+encodeURIComponent(formType);return;}
+   btn.addEventListener("click",async()=>{
+    const formType=serviceFormType(service.name);
     const url=resolveServiceUrl(service);
-    if(url){window.open(url,"_blank","noopener,noreferrer");return;}
-    document.getElementById("selectedService").textContent=service.name||"Selected Service";
-    showPage("serviceRequest");
+    if(!formType&&!url){
+     document.getElementById("selectedService").textContent=service.name||"Selected Service";
+     showPage("serviceRequest");return;
+    }
+    const destination=formType?"service-application.html?type="+encodeURIComponent(formType):url;
+    await chargeAndContinue(service.name||"Service",destination,btn);
    });
    card.append(icon,title,desc,btn);container.append(card);
   });
  });
 }
+
+let serviceChargeInProgress=false;
+async function chargeAndContinue(serviceName,destination,button){
+ if(serviceChargeInProgress)return;
+ const confirmed=window.confirm(serviceName+" के लिए 10 Wallet Points (₹10) कटेंगे। Confirm करने पर ही आगे बढ़ेंगे। क्या आप आगे बढ़ना चाहते हैं?");
+ if(!confirmed)return;
+ serviceChargeInProgress=true;
+ if(button){button.disabled=true;button.textContent="Processing...";}
+ try{
+  const {data,error}=await supabaseClient.rpc("charge_service_access",{p_service_name:serviceName});
+  if(error)throw error;
+  await loadWallet();
+  window.location.assign(destination);
+ }catch(err){
+  alert(err.message||"Points नहीं कटे। कृपया Wallet Balance जाँचें।");
+  if(button){button.disabled=false;button.textContent="Apply Now";}
+ }finally{
+  serviceChargeInProgress=false;
+ }
+}
+document.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-paid-url]");
+ if(!button)return;
+ event.preventDefault();
+ const url=button.getAttribute("data-paid-url");
+ if(!/^https:\/\//i.test(url||"")){alert("यह सरकारी लिंक सही नहीं है।");return;}
+ await chargeAndContinue(button.getAttribute("data-paid-name")||"Service",url,button);
+});
+
 document.getElementById("backServices").addEventListener("click",()=>showPage("services"));
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  const {error}=await supabaseClient.auth.signOut();
