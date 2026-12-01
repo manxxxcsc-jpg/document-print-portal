@@ -157,7 +157,18 @@ footer{padding:20px;color:#71809c;font-size:12px}
    </div>
   </section>
 
-  <section class="page" id="wallet"><div class="panel"><h3>Wallet & Payments</h3><p>मौजूदा Wallet और Payment database से कनेक्शन बाकी है।</p></div></section>
+  <section class="page" id="wallet">
+ <div class="panel"><h3>Wallet QR / UPI Settings</h3><p class="muted">अपना PhonePe/UPI QR यहाँ अपलोड करें। Retailer इसी QR को स्कैन करके भुगतान करेंगे।</p>
+  <div class="form-row"><input id="walletQrFile" type="file" accept="image/png,image/jpeg,image/webp"><input id="walletUpiId" placeholder="UPI ID (वैकल्पिक)"><button class="primary" onclick="saveWalletQr()">QR Upload / Save</button></div>
+  <div id="walletAdminQr" class="notice">QR सेटिंग लोड हो रही है...</div><div id="walletAdminMessage" class="notice">Wallet सिस्टम</div>
+ </div>
+ <div class="panel"><h3>Retailer Wallet में सीधे Points जोड़ें</h3><p class="muted">Retailer का Login Email डालें और Points की संख्या लिखें।</p>
+  <div class="form-row"><input id="creditUserEmail" type="email" placeholder="Retailer Login Email"><input id="creditPoints" type="number" min="1" step="1" placeholder="Points"><input id="creditNote" placeholder="नोट / कारण (वैकल्पिक)"><button class="primary" onclick="adminAddWalletPoints()">Add Points</button></div>
+ </div>
+ <div class="panel"><h3>Pending / Recent Wallet Payments</h3><p class="muted">UTR और Screenshot देखकर भुगतान verify करें। Approve करते समय कितने Points देने हैं, वह दर्ज करें।</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Date / Retailer</th><th>Amount</th><th>UTR</th><th>Screenshot</th><th>Status</th><th>Points / Action</th></tr></thead><tbody id="walletTopupsList"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+ </div>
+</section>
   <section class="page" id="prices"><div class="panel"><h3>Price Settings</h3><p>मौजूदा Price database से कनेक्शन बाकी है।</p></div></section>
   <section class="page" id="api"><div class="panel"><h3>API Settings</h3><p>API सेटिंग यहाँ आगे जोड़ी जा सकती है।</p></div></section>
   <section class="page" id="reports"><div class="panel"><h3>Reports</h3><p>ऑर्डर और पेमेंट टेबल जुड़ने के बाद रिपोर्ट दिखाई जा सकेगी।</p></div></section>
@@ -213,6 +224,53 @@ async function openAdmin(){
  loadApplications();
 }
 
+async function loadWalletAdmin(){
+ const box=document.getElementById("walletAdminQr"),body=document.getElementById("walletTopupsList");
+ const [settings,topups]=await Promise.all([sb.from("wallet_settings").select("qr_public_url,upi_id").eq("id",true).maybeSingle(),sb.rpc("admin_list_wallet_topups")]);
+ if(settings.error)msg("walletAdminMessage","Wallet SQL setup error: "+settings.error.message);
+ else{document.getElementById("walletUpiId").value=settings.data?.upi_id||"";box.innerHTML=settings.data?.qr_public_url?'<img src="'+escapeHtml(settings.data.qr_public_url)+'" style="max-width:180px;max-height:180px" alt="Current UPI QR">':'अभी QR अपलोड नहीं है।';}
+ if(topups.error){body.innerHTML='<tr><td colspan="6">SQL setup चलाएँ: '+escapeHtml(topups.error.message)+'</td></tr>';return;}
+ const rows=topups.data||[];
+ if(!rows.length){body.innerHTML='<tr><td colspan="6">अभी कोई payment request नहीं है।</td></tr>';return;}
+ body.innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.user_email)+'<br><small>'+new Date(x.created_at).toLocaleString("hi-IN")+'</small></td><td>₹'+escapeHtml(x.amount)+'</td><td>'+escapeHtml(x.utr)+'</td><td><button class="action edit" onclick="viewWalletProof(\''+x.id+'\')">View Screenshot</button></td><td>'+escapeHtml(x.status)+(x.admin_note?'<br><small>'+escapeHtml(x.admin_note)+'</small>':'')+'</td><td>'+(x.status==="pending"?'<input id="points_'+x.id+'" type="number" min="1" step="1" placeholder="Points" style="width:85px"><button class="action edit" onclick="reviewWalletTopup(\''+x.id+'\',\'approved\')">Approve</button><button class="action delete" onclick="reviewWalletTopup(\''+x.id+'\',\'rejected\')">Reject</button>':'+'+escapeHtml(x.points_to_credit||0)+' pts')+'</td></tr>').join("");
+}
+async function saveWalletQr(){
+ const file=document.getElementById("walletQrFile").files[0],upi=document.getElementById("walletUpiId").value.trim();
+ const message=document.getElementById("walletAdminMessage");
+ if(!file){message.textContent="पहले QR की फोटो चुनें।";return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message.textContent="QR फोटो JPG/PNG/WEBP और 5 MB से छोटी होनी चाहिए।";return;}
+ message.textContent="QR upload हो रहा है...";
+ const path="admin/payment-qr.png";
+ const up=await sb.storage.from("wallet-payment-qr").upload(path,file,{upsert:true,contentType:file.type});
+ if(up.error){message.textContent="QR upload error: "+up.error.message;return;}
+ const publicUrl=sb.storage.from("wallet-payment-qr").getPublicUrl(path).data.publicUrl;
+ const save=await sb.from("wallet_settings").upsert({id:true,qr_public_url:publicUrl,upi_id:upi,updated_at:new Date().toISOString()},{onConflict:"id"});
+ if(save.error){message.textContent="QR settings save error: "+save.error.message;return;}
+ document.getElementById("walletQrFile").value="";message.textContent="Payment QR सफलतापूर्वक सेव हो गया।";await loadWalletAdmin();
+}
+async function adminAddWalletPoints(){
+ const email=document.getElementById("creditUserEmail").value.trim(),points=Number(document.getElementById("creditPoints").value),note=document.getElementById("creditNote").value.trim();
+ if(!email||!Number.isInteger(points)||points<=0){msg("walletAdminMessage","सही Retailer Email और Points भरें।");return;}
+ const result=await sb.rpc("admin_credit_wallet_by_email",{p_email:email,p_points:points,p_note:note||"Admin द्वारा Wallet में Points जोड़े गए"});
+ if(result.error){msg("walletAdminMessage","Points add नहीं हुए: "+result.error.message);return;}
+ msg("walletAdminMessage",email+" के Wallet में "+points+" Points जोड़ दिए गए।");
+ document.getElementById("creditPoints").value="";document.getElementById("creditNote").value="";
+}
+async function viewWalletProof(id){
+ const list=await sb.rpc("admin_list_wallet_topups");if(list.error){msg("walletAdminMessage",list.error.message);return;}
+ const item=(list.data||[]).find(x=>x.id===id);if(!item)return;
+ const signed=await sb.storage.from("wallet-payment-proofs").createSignedUrl(item.proof_path,300);
+ if(signed.error){msg("walletAdminMessage",signed.error.message);return;}
+ window.open(signed.data.signedUrl,"_blank","noopener");
+}
+async function reviewWalletTopup(id,action){
+ let points=0;if(action==="approved"){points=Number(document.getElementById("points_"+id).value);if(!Number.isInteger(points)||points<=0){alert("कितने Points देने हैं, वह लिखें।");return;}}
+ const note=prompt(action==="approved"?"Approval note (वैकल्पिक):":"Reject करने का कारण (वैकल्पिक):")||null;
+ const result=await sb.rpc("admin_review_wallet_topup",{p_topup_id:id,p_action:action,p_points:points,p_note:note});
+ if(result.error){msg("walletAdminMessage","Update error: "+result.error.message);return;}
+ msg("walletAdminMessage",action==="approved"?"Payment verify हुआ और Wallet Points जोड़ दिए गए।":"Payment request Reject कर दी गई।");await loadWalletAdmin();
+}
+
 async function adminLogout(){
  await sb.auth.signOut();
  location.reload();
@@ -226,6 +284,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  if(id==="services")loadServices();
  if(id==="orders")loadApplications();
+ if(id==="wallet")loadWalletAdmin();
  document.getElementById("sidebar").classList.remove("open");
 }
 
