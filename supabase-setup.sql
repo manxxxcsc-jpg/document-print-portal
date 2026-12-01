@@ -28,3 +28,12 @@ drop policy if exists "Users read own application documents" on storage.objects;
 create policy "Users read own application documents" on storage.objects for select to authenticated using (bucket_id='application-documents' and ((storage.foldername(name))[1]=auth.uid()::text or auth.uid()='a29e27b7-1007-4c4e-bddc-2640558561c7'::uuid));
 drop policy if exists "Admin delete application documents" on storage.objects;
 create policy "Admin delete application documents" on storage.objects for delete to authenticated using (bucket_id='application-documents' and auth.uid()='a29e27b7-1007-4c4e-bddc-2640558561c7'::uuid);
+insert into public.portal_services(name,icon,description,form_url,sort_order,enabled)
+select v.name,v.icon,v.description,'',v.sort_order,true
+from (values
+ ('Bill Payment','💡','बिजली, पानी, मोबाइल और DTH बिल सहायता',40),
+ ('DigiLocker','🪪','DigiLocker दस्तावेज़ सहायता',41),
+ ('Print Service','🖨️','PDF और फोटो प्रिंट अनुरोध',42),
+ ('IPPB BC Registration','🏦','IPPB BC आवेदन सहायता',43)
+) as v(name,icon,description,sort_order)
+where not exists (select 1 from public.portal_services p where lower(p.name)=lower(v.name));
