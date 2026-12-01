@@ -115,6 +115,9 @@ drop policy if exists "Admin updates QR settings" on public.wallet_settings;
 create policy "Admin updates QR settings" on public.wallet_settings for update to authenticated
 using(auth.uid()='a29e27b7-1007-4c4e-bddc-2640558561c7'::uuid)
 with check(auth.uid()='a29e27b7-1007-4c4e-bddc-2640558561c7'::uuid);
+drop policy if exists "Admin inserts QR settings" on public.wallet_settings;
+create policy "Admin inserts QR settings" on public.wallet_settings for insert to authenticated
+with check(auth.uid()='a29e27b7-1007-4c4e-bddc-2640558561c7'::uuid);
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values
