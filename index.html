@@ -6,108 +6,87 @@
 <meta name="theme-color" content="#071b49">
 <title>DOCUMENT PRINT PORTAL | All Services One Place</title>
 <link rel="stylesheet" href="style.css">
+<style>
+/* Home Page sidebar hidden; dashboard files are unchanged */
+#sidebar.sidebar{display:none!important}
+.main{margin-left:0!important;width:100%!important}
+#menuToggle{display:none!important}
+</style>
 </head>
 <body>
 <header class="topbar">
-  <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark">D</span><span><b>DOCUMENT PRINT PORTAL</b><small>All Services One Place</small></span></a>
-  <div class="search"><input id="searchInput" placeholder="Search for any service..."><button id="searchBtn">Search</button></div>
-  <nav class="toplinks"><a href="#services">Services</a><a href="#help">Help</a><a class="login" href="auth.html">Login / Register</a></nav>
+<button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+<a class="brand" href="index.html"><span class="brand-mark">D</span><span><b>DOCUMENT PRINT PORTAL</b><small>All Services One Place</small></span></a>
+<div class="search"><input id="searchInput" placeholder="Search for any service..."><button id="searchBtn">Search</button></div>
+<nav class="toplinks"><a href="#services">Services</a><a href="#help">Help</a><a class="login" href="auth.html">Login / Register</a></nav>
 </header>
 <aside class="sidebar" id="sidebar">
-  <a class="active" href="index.html">⌂ <span>Home</span></a>
-  <a href="#documents">▤ <span>Document Services</span><i>›</i></a>
-  <a href="#bihar">♧ <span>Bihar Services</span><i>›</i></a>
-  <a href="#banking">▦ <span>Banking Services</span><i>›</i></a>
-  <a href="#government">🏛 <span>Government Services</span><i>›</i></a>
-  <a href="#bills">▣ <span>Bill Payment</span><i>›</i></a>
-  <a href="#print">▧ <span>Print & Digital Services</span><i>›</i></a>
-  <a href="csp-application.html" class="ippb-link"><span class="nav-logo">IPPB</span> <span>IPPB BC Application</span><em>NEW</em></a>
-  <a href="#applications">▤ <span>My Applications</span></a>
-  <a href="#wallet">▣ <span>Wallet & Transaction</span></a>
-  <a href="#help">? <span>Support</span></a>
-  <a href="#settings">⚙ <span>Settings</span></a>
-  <div class="sidebar-help" id="help"><b>Need Help?</b><p>हमारी सहायता के लिए संपर्क करें</p><strong>Support Desk</strong><small>Contact details will be added here</small></div>
-  <div class="secure">✓ &nbsp; 100% Secure & Trusted<br><small>आपकी जानकारी सुरक्षित रखने का प्रयास</small></div>
+<a class="active" href="index.html">⌂ <span>Home</span></a>
+<a href="#documents">▤ <span>Document Services</span><i>›</i></a>
+<a href="#bihar">♧ <span>Bihar Services</span><i>›</i></a>
+<a href="#banking">▦ <span>Banking Services</span><i>›</i></a>
+<a href="#government">🏛 <span>Government Services</span><i>›</i></a>
+<a href="#bills">▣ <span>Bill Payment</span><i>›</i></a>
+<a href="#print">▧ <span>Print & Digital Services</span><i>›</i></a>
+<a href="csp-application.html" class="ippb-link"><span class="nav-logo">IPPB</span> <span>IPPB BC Application</span><em>NEW</em></a>
+<a href="#applications">▤ <span>My Applications</span></a>
+<a href="#wallet">▣ <span>Wallet & Transaction</span></a>
+<a href="#help">? <span>Support</span></a>
+<a href="#settings">⚙ <span>Settings</span></a>
+<div class="sidebar-help" id="help"><b>Need Help?</b><p>हमारी सहायता के लिए संपर्क करें</p><strong>Support Desk</strong><small>Contact details will be added here</small></div>
+<div class="secure">✓ &nbsp; 100% Secure & Trusted<br><small>आपकी जानकारी सुरक्षित रखने का प्रयास</small></div>
 </aside>
 <main class="main">
-  <section class="slider-wrap" aria-label="Featured services">
-    <button class="slide-arrow prev" id="prevSlide" aria-label="Previous slide">‹</button>
-    <div class="slides" id="slides">
-      <article class="slide slide-ippb active">
-        <div><span class="eyebrow">INDIA POST PAYMENTS BANK</span><h1>IPPB BC POINT<br>ONBOARDING</h1><p>BC Point आवेदन सहायता सेवा</p><a class="slide-btn" href="csp-application.html">आवेदन करें</a></div>
-        <div class="slide-art"><img class="hero-logo" src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=256" alt="IPPB logo"><div class="post-mark">✓</div></div>
-      </article>
-      <article class="slide slide-doc">
-        <div><span class="eyebrow">DOCUMENT SERVICES</span><h1>सभी दस्तावेज़ सेवाएँ<br>अब एक ही जगह</h1><p>Aadhaar, PAN, Voter ID, Passport और अन्य सेवाओं के आधिकारिक लिंक</p><a class="slide-btn" href="#documents">अभी देखें</a></div>
-        <div class="doc-art">
-          <span><img src="https://www.google.com/s2/favicons?domain=uidai.gov.in&sz=128" alt="">आधार</span>
-          <span><img src="https://www.google.com/s2/favicons?domain=incometax.gov.in&sz=128" alt="">PAN</span>
-          <span><img src="https://www.google.com/s2/favicons?domain=voters.eci.gov.in&sz=128" alt="">VOTER ID</span>
-          <span><img src="https://www.google.com/s2/favicons?domain=parivahan.gov.in&sz=128" alt="">DL</span>
-        </div>
-      </article>
-      <article class="slide slide-bihar">
-        <div><span class="eyebrow">BIHAR GOVERNMENT SERVICES</span><h1>बिहार की ऑनलाइन सेवाएँ</h1><p>जाति, आय, निवास और अन्य सरकारी सेवाओं के लिंक</p><a class="slide-btn" href="#bihar">सेवाएँ देखें</a></div>
-        <div class="bihar-art">BIHAR<br><small>जन सेवा • ऑनलाइन सेवा</small></div>
-      </article>
-      <article class="slide slide-digital">
-        <div><span class="eyebrow">BANKING & DIGITAL SERVICES</span><h1>तेज़, आसान और सुविधाजनक</h1><p>बैंकिंग, सरकारी योजनाएँ और प्रिंट सेवाएँ</p><a class="slide-btn" href="#banking">अधिक जानें</a></div>
-        <div class="digital-art">₹<span>✓</span></div>
-      </article>
-    </div>
-    <button class="slide-arrow next" id="nextSlide" aria-label="Next slide">›</button>
-    <div class="dots" id="slideDots"><button class="dot active" aria-label="Slide 1"></button><button class="dot" aria-label="Slide 2"></button><button class="dot" aria-label="Slide 3"></button><button class="dot" aria-label="Slide 4"></button></div>
-  </section>
-  <section class="section" id="services">
-    <div class="section-heading"><div><h2>Our Services</h2><p>हमारी प्रमुख सेवाएँ</p></div><a class="outline-btn" href="#all-services">View All Services</a></div>
-    <div class="category-grid">
-      <a class="category-card" href="#documents"><span class="ico blue">▤</span><b>Document<br>Services</b><small>आधार, पैन, वोटर ID, पासपोर्ट और अन्य</small><span class="card-btn">View Services</span></a>
-      <a class="category-card" href="#bihar"><span class="ico green">♧</span><b>Bihar<br>Services</b><small>जाति, आय, निवास और अन्य सेवाएँ</small><span class="card-btn">View Services</span></a>
-      <a class="category-card" href="#banking"><span class="ico purple">▦</span><b>Banking<br>Services</b><small>बैंक खाता खोलें और अन्य बैंकिंग सेवाएँ</small><span class="card-btn">View Services</span></a>
-      <a class="category-card" href="#government"><span class="ico orange">🏛</span><b>Government<br>Services</b><small>स्कॉलरशिप, श्रम, ई-श्रम और योजनाएँ</small><span class="card-btn">View Services</span></a>
-      <a class="category-card" href="#bills"><span class="ico pink">▣</span><b>Bill Payment<br>Services</b><small>बिजली, पानी, मोबाइल, DTH बिल</small><span class="card-btn">View Services</span></a>
-      <a class="category-card" href="#print"><span class="ico teal">▧</span><b>Print & Digital<br>Services</b><small>प्रिंट, स्कैन, PDF और फोटो सेवाएँ</small><span class="card-btn">View Services</span></a>
-    </div>
-  </section>
-  <section class="section" id="all-services">
-    <div class="section-heading"><div><h2>Quick Access</h2><p>हमारी लोकप्रिय सेवाएँ</p></div></div>
-    <div class="quick-grid" id="quickGrid">
-      <a href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=uidai.gov.in&sz=128" alt="Aadhaar logo">Aadhaar Card</a>
-      <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=incometax.gov.in&sz=128" alt="PAN logo">PAN Card</a>
-      <a href="https://voters.eci.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=voters.eci.gov.in&sz=128" alt="Voter ID logo">Voter ID</a>
-      <a href="https://parivahan.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=parivahan.gov.in&sz=128" alt="Driving Licence logo">Driving Licence</a>
-      <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=passportindia.gov.in&sz=128" alt="Passport logo">Passport</a>
-      <a href="https://sbi.bank.in/web/yono/savings-bank-account" target="_blank" rel="noopener"><span class="text-logo">SBI</span>SBI Account Opening</a>
-      <a href="csp-application.html"><img src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=128" alt="IPPB logo">IPPB BC Application</a>
-      <a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=serviceonline.bihar.gov.in&sz=128" alt="Bihar RTPS logo">Bihar RTPS</a>
-      <a href="https://eshram.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=eshram.gov.in&sz=128" alt="e-Shram logo">E-Shram Card</a>
-      <a href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=nha.gov.in&sz=128" alt="Ayushman Bharat logo">Ayushman Bharat</a>
-      <a href="https://www.digilocker.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=digilocker.gov.in&sz=128" alt="DigiLocker logo">DigiLocker</a>
-      <a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=epfindia.gov.in&sz=128" alt="EPFO logo">EPFO / PF</a>
-    </div>
-  </section>
-  <section class="section service-list" id="documents"><h2>Document Services</h2><div class="link-grid">
-    <a href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=uidai.gov.in&sz=128" alt="">Aadhaar – UIDAI ↗</a>
-    <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=incometax.gov.in&sz=128" alt="">PAN – Income Tax ↗</a>
-    <a href="https://voters.eci.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=voters.eci.gov.in&sz=128" alt="">Voter ID – ECI ↗</a>
-    <a href="https://parivahan.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=parivahan.gov.in&sz=128" alt="">Driving Licence / RC ↗</a>
-    <a href="https://www.digilocker.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=digilocker.gov.in&sz=128" alt="">DigiLocker ↗</a>
-    <a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=passportindia.gov.in&sz=128" alt="">Passport Seva ↗</a>
-  </div></section>
-  <section class="section service-list" id="bihar"><h2>Bihar Government Services</h2><div class="link-grid">
-    <a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener">जाति प्रमाणपत्र ↗</a><a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener">आय प्रमाणपत्र ↗</a><a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener">निवास प्रमाणपत्र ↗</a><a href="https://dc.crsorgi.gov.in/" target="_blank" rel="noopener">जन्म / मृत्यु प्रमाणपत्र ↗</a><a href="https://nfsa.gov.in/" target="_blank" rel="noopener">राशन कार्ड जानकारी ↗</a>
-  </div></section>
-  <section class="section service-list" id="banking"><h2>Banking Services</h2><div class="link-grid">
-    <a href="https://sbi.bank.in/web/yono/savings-bank-account" target="_blank" rel="noopener">SBI Account Opening ↗</a><a href="https://www.icici.bank.in/personal-banking/accounts/savings-account" target="_blank" rel="noopener">ICICI Savings Account ↗</a><a href="csp-application.html"><img src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=128" alt="">IPPB BC Application ↗</a><a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener">EPFO / PF ↗</a>
-  </div></section>
-  <section class="section service-list" id="government"><h2>Government Services</h2><div class="link-grid">
-    <a href="https://scholarships.gov.in/" target="_blank" rel="noopener">National Scholarship ↗</a><a href="https://web.umang.gov.in/" target="_blank" rel="noopener">UMANG ↗</a><a href="https://eshram.gov.in/" target="_blank" rel="noopener">e-Shram ↗</a><a href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener">Ayushman Bharat ↗</a><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">MyScheme ↗</a><a href="https://www.irctc.co.in/" target="_blank" rel="noopener">IRCTC ↗</a>
-  </div></section>
-  <section class="section service-list" id="bills"><h2>Bill Payment Services</h2><p class="note">बिजली, पानी, मोबाइल और DTH भुगतान की सुविधा बाद में अधिकृत भुगतान सेवा/कनेक्शन मिलने पर जोड़ी जाएगी।</p></section>
-  <section class="section service-list" id="print"><h2>Print & Digital Services</h2><div class="link-grid"><a href="#login">Document Print – जल्द उपलब्ध</a><a href="#login">PDF / Scan – जल्द उपलब्ध</a><a href="#login">Photo Print – जल्द उपलब्ध</a><a href="#login">Online Form Assistance – जल्द उपलब्ध</a></div></section>
-  <section class="section ippb-box" id="ippb"><div><div class="ippb-brand"><img src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=256" alt="IPPB logo"><span>INDIA POST PAYMENTS BANK</span></div><span class="eyebrow">APPLICATION ASSISTANCE</span><h2>IPPB BC Point Onboarding</h2><p>आवेदन सहायता शुल्क: <b>₹499</b></p><p class="note">BC नियुक्ति और स्वीकृति केवल IPPB की आधिकारिक प्रक्रिया के अधीन है। यह पोर्टल बैंक की नियुक्ति की गारंटी नहीं देता।</p><a class="card-btn" href="csp-application.html">IPPB CSP आवेदन करें</a></div><div class="price">₹499</div></section>
-  <footer><b>DOCUMENT PRINT PORTAL</b><p>सभी सेवाएँ एक ही जगह</p><small>यह पोर्टल सरकारी वेबसाइटों के आधिकारिक लिंक उपलब्ध कराता है। सरकारी सेवाओं की पात्रता, शुल्क और मंजूरी संबंधित विभाग के नियमों के अनुसार होगी।</small></footer>
+<section class="slider-wrap" aria-label="Featured services">
+<button class="slide-arrow prev" id="prevSlide" aria-label="Previous slide">‹</button>
+<div class="slides" id="slides">
+<article class="slide slide-ippb active"><div><span class="eyebrow">INDIA POST PAYMENTS BANK</span><h1>IPPB BC POINT<br>ONBOARDING</h1><p>BC Point आवेदन सहायता सेवा</p><a class="slide-btn" href="csp-application.html">आवेदन करें</a></div><div class="slide-art"><img class="hero-logo" src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=256" alt="IPPB logo"><div class="post-mark">✓</div></div></article>
+<article class="slide slide-doc"><div><span class="eyebrow">DOCUMENT SERVICES</span><h1>सभी दस्तावेज़ सेवाएँ<br>अब एक ही जगह</h1><p>Aadhaar, PAN, Voter ID, Passport और अन्य सेवाओं के आधिकारिक लिंक</p><a class="slide-btn" href="#documents">अभी देखें</a></div><div class="doc-art"><span><img src="https://www.google.com/s2/favicons?domain=uidai.gov.in&sz=128" alt="">आधार</span><span><img src="https://www.google.com/s2/favicons?domain=incometax.gov.in&sz=128" alt="">PAN</span><span><img src="https://www.google.com/s2/favicons?domain=voters.eci.gov.in&sz=128" alt="">VOTER ID</span><span><img src="https://www.google.com/s2/favicons?domain=parivahan.gov.in&sz=128" alt="">DL</span></div></article>
+<article class="slide slide-bihar"><div><span class="eyebrow">BIHAR GOVERNMENT SERVICES</span><h1>बिहार की ऑनलाइन सेवाएँ</h1><p>जाति, आय, निवास और अन्य सरकारी सेवाओं के लिंक</p><a class="slide-btn" href="#bihar">सेवाएँ देखें</a></div><div class="bihar-art">BIHAR<br><small>जन सेवा • ऑनलाइन सेवा</small></div></article>
+<article class="slide slide-digital"><div><span class="eyebrow">BANKING & DIGITAL SERVICES</span><h1>तेज़, आसान और सुविधाजनक</h1><p>बैंकिंग, सरकारी योजनाएँ और प्रिंट सेवाएँ</p><a class="slide-btn" href="#banking">अधिक जानें</a></div><div class="digital-art">₹<span>✓</span></div></article>
+</div>
+<button class="slide-arrow next" id="nextSlide" aria-label="Next slide">›</button>
+<div class="dots" id="slideDots"><button class="dot active" aria-label="Slide 1"></button><button class="dot" aria-label="Slide 2"></button><button class="dot" aria-label="Slide 3"></button><button class="dot" aria-label="Slide 4"></button></div>
+</section>
+<section class="section" id="services"><div class="section-heading"><div><h2>Our Services</h2><p>हमारी प्रमुख सेवाएँ</p></div><a class="outline-btn" href="#all-services">View All Services</a></div>
+<div class="category-grid">
+<a class="category-card" href="#documents"><span class="ico blue">▤</span><b>Document<br>Services</b><small>आधार, पैन, वोटर ID, पासपोर्ट और अन्य</small><span class="card-btn">View Services</span></a>
+<a class="category-card" href="#bihar"><span class="ico green">♧</span><b>Bihar<br>Services</b><small>जाति, आय, निवास और अन्य सेवाएँ</small><span class="card-btn">View Services</span></a>
+<a class="category-card" href="#banking"><span class="ico purple">▦</span><b>Banking<br>Services</b><small>बैंक खाता खोलें और अन्य बैंकिंग सेवाएँ</small><span class="card-btn">View Services</span></a>
+<a class="category-card" href="#government"><span class="ico orange">🏛</span><b>Government<br>Services</b><small>स्कॉलरशिप, श्रम, ई-श्रम और योजनाएँ</small><span class="card-btn">View Services</span></a>
+<a class="category-card" href="#bills"><span class="ico pink">▣</span><b>Bill Payment<br>Services</b><small>बिजली, पानी, मोबाइल, DTH बिल</small><span class="card-btn">View Services</span></a>
+<a class="category-card" href="#print"><span class="ico teal">▧</span><b>Print & Digital<br>Services</b><small>प्रिंट, स्कैन, PDF और फोटो सेवाएँ</small><span class="card-btn">View Services</span></a>
+</div></section>
+<section class="section" id="all-services"><div class="section-heading"><div><h2>Quick Access</h2><p>हमारी लोकप्रिय सेवाएँ</p></div></div><div class="quick-grid" id="quickGrid">
+<a href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=uidai.gov.in&sz=128" alt="Aadhaar logo">Aadhaar Card</a>
+<a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=incometax.gov.in&sz=128" alt="PAN logo">PAN Card</a>
+<a href="https://voters.eci.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=voters.eci.gov.in&sz=128" alt="Voter ID logo">Voter ID</a>
+<a href="https://parivahan.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=parivahan.gov.in&sz=128" alt="Driving Licence logo">Driving Licence</a>
+<a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=passportindia.gov.in&sz=128" alt="Passport logo">Passport</a>
+<a href="https://sbi.bank.in/web/yono/savings-bank-account" target="_blank" rel="noopener"><span class="text-logo">SBI</span>SBI Account Opening</a>
+<a href="csp-application.html"><img src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=128" alt="IPPB logo">IPPB BC Application</a>
+<a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=serviceonline.bihar.gov.in&sz=128" alt="Bihar RTPS logo">Bihar RTPS</a>
+<a href="https://eshram.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=eshram.gov.in&sz=128" alt="e-Shram logo">E-Shram Card</a>
+<a href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=nha.gov.in&sz=128" alt="Ayushman Bharat logo">Ayushman Bharat</a>
+<a href="https://www.digilocker.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=digilocker.gov.in&sz=128" alt="DigiLocker logo">DigiLocker</a>
+<a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=epfindia.gov.in&sz=128" alt="EPFO logo">EPFO / PF</a>
+</div></section>
+<section class="section service-list" id="documents"><h2>Document Services</h2><div class="link-grid">
+<a href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener">Aadhaar – UIDAI ↗</a><a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener">PAN – Income Tax ↗</a><a href="https://voters.eci.gov.in/" target="_blank" rel="noopener">Voter ID – ECI ↗</a><a href="https://parivahan.gov.in/" target="_blank" rel="noopener">Driving Licence / RC ↗</a><a href="https://www.digilocker.gov.in/" target="_blank" rel="noopener">DigiLocker ↗</a><a href="https://www.passportindia.gov.in/" target="_blank" rel="noopener">Passport Seva ↗</a>
+</div></section>
+<section class="section service-list" id="bihar"><h2>Bihar Government Services</h2><div class="link-grid">
+<a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener">जाति प्रमाणपत्र ↗</a><a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener">आय प्रमाणपत्र ↗</a><a href="https://serviceonline.bihar.gov.in/" target="_blank" rel="noopener">निवास प्रमाणपत्र ↗</a><a href="https://dc.crsorgi.gov.in/" target="_blank" rel="noopener">जन्म / मृत्यु प्रमाणपत्र ↗</a><a href="https://nfsa.gov.in/" target="_blank" rel="noopener">राशन कार्ड जानकारी ↗</a>
+</div></section>
+<section class="section service-list" id="banking"><h2>Banking Services</h2><div class="link-grid">
+<a href="https://sbi.bank.in/web/yono/savings-bank-account" target="_blank" rel="noopener">SBI Account Opening ↗</a><a href="https://www.icici.bank.in/personal-banking/accounts/savings-account" target="_blank" rel="noopener">ICICI Savings Account ↗</a><a href="csp-application.html">IPPB BC Application ↗</a><a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener">EPFO / PF ↗</a>
+</div></section>
+<section class="section service-list" id="government"><h2>Government Services</h2><div class="link-grid">
+<a href="https://scholarships.gov.in/" target="_blank" rel="noopener">National Scholarship ↗</a><a href="https://web.umang.gov.in/" target="_blank" rel="noopener">UMANG ↗</a><a href="https://eshram.gov.in/" target="_blank" rel="noopener">e-Shram ↗</a><a href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener">Ayushman Bharat ↗</a><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">MyScheme ↗</a><a href="https://www.irctc.co.in/" target="_blank" rel="noopener">IRCTC ↗</a>
+</div></section>
+<section class="section service-list" id="bills"><h2>Bill Payment Services</h2><p class="note">बिजली, पानी, मोबाइल और DTH भुगतान की सुविधा बाद में अधिकृत भुगतान सेवा/कनेक्शन मिलने पर जोड़ी जाएगी।</p></section>
+<section class="section service-list" id="print"><h2>Print & Digital Services</h2><div class="link-grid"><a href="#login">Document Print – जल्द उपलब्ध</a><a href="#login">PDF / Scan – जल्द उपलब्ध</a><a href="#login">Photo Print – जल्द उपलब्ध</a><a href="#login">Online Form Assistance – जल्द उपलब्ध</a></div></section>
+<section class="section ippb-box" id="ippb"><div><div class="ippb-brand"><img src="https://www.google.com/s2/favicons?domain=ippbonline.com&sz=256" alt="IPPB logo"><span>INDIA POST PAYMENTS BANK</span></div><span class="eyebrow">APPLICATION ASSISTANCE</span><h2>IPPB BC Point Onboarding</h2><p>आवेदन सहायता शुल्क: <b>₹499</b></p><p class="note">BC नियुक्ति और स्वीकृति केवल IPPB की आधिकारिक प्रक्रिया के अधीन है। यह पोर्टल बैंक की नियुक्ति की गारंटी नहीं देता।</p><a class="card-btn" href="csp-application.html">IPPB CSP आवेदन करें</a></div><div class="price">₹499</div></section>
+<footer><b>DOCUMENT PRINT PORTAL</b><p>सभी सेवाएँ एक ही जगह</p><small>यह पोर्टल सरकारी वेबसाइटों के आधिकारिक लिंक उपलब्ध कराता है। सरकारी सेवाओं की पात्रता, शुल्क और मंजूरी संबंधित विभाग के नियमों के अनुसार होगी।</small></footer>
 </main>
 <script src="script.js"></script>
 </body>
