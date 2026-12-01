@@ -131,7 +131,7 @@ footer{padding:20px;color:#71809c;font-size:12px}
 
   <section class="page" id="users"><div class="panel"><h3>Users</h3><p class="muted">यूज़र की जानकारी।</p><p>आपके मौजूदा Users टेबल की पुष्टि होने पर यह सूची जोड़ी जाएगी।</p></div></section>
   <section class="page" id="retailers"><div class="panel"><h3>Retailers</h3><p class="muted">रिटेलर मैनेजमेंट।</p><p>रिटेलर डेटाबेस टेबल की पुष्टि होने पर यह सूची जोड़ी जाएगी।</p></div></section>
-  <section class="page" id="orders"><div class="panel"><h3>Orders</h3><p class="muted">ऑर्डर मैनेजमेंट।</p><p>मौजूदा Orders टेबल से कनेक्शन बाकी है।</p></div></section>
+  <section class="page" id="orders"><div class="panel"><h3>Service Applications</h3><p class="muted">Retailer के आवेदन देखें और Status / Payment Status अपडेट करें।</p><div id="applicationMessage" class="notice">आवेदन लोड हो रहे हैं...</div><div style="overflow-x:auto"><table><thead><tr><th>ID / Date</th><th>Service / Details</th><th>Documents</th><th>Status</th><th>Payment</th><th>Save</th></tr></thead><tbody id="applicationsList"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div></section>
 
   <section class="page" id="services">
    <div class="panel">
@@ -210,6 +210,7 @@ async function openAdmin(){
  document.getElementById("app").style.display="block";
  document.getElementById("todayDate").textContent=new Date().toLocaleDateString("hi-IN");
  loadServices();
+ loadApplications();
 }
 
 async function adminLogout(){
@@ -224,6 +225,7 @@ function showPage(id,button){
  if(page)page.classList.add("active");
  if(button)button.classList.add("active");
  if(id==="services")loadServices();
+ if(id==="orders")loadApplications();
  document.getElementById("sidebar").classList.remove("open");
 }
 
@@ -248,6 +250,33 @@ async function loadServices(){
  document.getElementById("totalServices").textContent=currentServices.length;
  renderServices();
  msg("serviceMessage",currentServices.length+" सर्विस मिलीं।");
+}
+
+
+async function loadApplications(){
+ msg("applicationMessage","आवेदन लोड हो रहे हैं...");
+ const body=document.getElementById("applicationsList");
+ const result=await sb.from("service_applications").select("*").order("created_at",{ascending:false}).limit(100);
+ if(result.error){msg("applicationMessage","Supabase SQL setup जरूरी है: "+result.error.message);body.innerHTML='<tr><td colspan="6">SQL setup चलाने के बाद आवेदन दिखाई देंगे।</td></tr>';return;}
+ const rows=result.data||[];msg("applicationMessage",rows.length+" आवेदन मिले।");
+ if(!rows.length){body.innerHTML='<tr><td colspan="6">अभी कोई आवेदन नहीं है।</td></tr>';return;}
+ const labels={"bill-payment":"Bill Payment","digilocker":"DigiLocker","print-service":"Print Service","ippb-registration":"IPPB Registration"};
+ body.innerHTML=rows.map(x=>{
+  const details=Object.entries(x.form_data||{}).map(([k,v])=>escapeHtml(k)+": "+escapeHtml(v)).join("<br>");
+  const docs=(x.document_paths||[]).map(d=>'<button class="action edit" onclick="openApplicationDoc(\''+encodeURIComponent(d.path)+'\')">'+escapeHtml(d.name||"Document")+'</button>').join(" ");
+  return '<tr><td><b>'+escapeHtml(x.application_no)+'</b><br><small>'+new Date(x.created_at).toLocaleString("hi-IN")+'</small></td><td><b>'+escapeHtml(labels[x.service_type]||x.service_type)+'</b><br><small>'+details+'</small></td><td>'+(docs||"—")+'</td><td><select id="st_'+x.id+'"><option value="submitted" '+(x.status==="submitted"?"selected":"")+'>Submitted</option><option value="under_review" '+(x.status==="under_review"?"selected":"")+'>Under Review</option><option value="approved" '+(x.status==="approved"?"selected":"")+'>Approved</option><option value="rejected" '+(x.status==="rejected"?"selected":"")+'>Rejected</option><option value="completed" '+(x.status==="completed"?"selected":"")+'>Completed</option></select></td><td><select id="pay_'+x.id+'"><option value="pending" '+(x.payment_status==="pending"?"selected":"")+'>Pending</option><option value="paid" '+(x.payment_status==="paid"?"selected":"")+'>Paid</option><option value="failed" '+(x.payment_status==="failed"?"selected":"")+'>Failed</option><option value="refunded" '+(x.payment_status==="refunded"?"selected":"")+'>Refunded</option></select></td><td><button class="action edit" onclick="saveApplication(\''+x.id+'\')">Save</button></td></tr>';
+ }).join("");
+}
+async function saveApplication(id){
+ const status=document.getElementById("st_"+id).value,payment_status=document.getElementById("pay_"+id).value;
+ const result=await sb.from("service_applications").update({status:status,payment_status:payment_status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(result.error){msg("applicationMessage","Update Error: "+result.error.message);return;}
+ msg("applicationMessage","आवेदन का Status अपडेट हो गया।");
+}
+async function openApplicationDoc(encoded){
+ const path=decodeURIComponent(encoded),result=await sb.storage.from("application-documents").createSignedUrl(path,300);
+ if(result.error){msg("applicationMessage",result.error.message);return;}
+ window.open(result.data.signedUrl,"_blank","noopener");
 }
 
 function renderServices(){
