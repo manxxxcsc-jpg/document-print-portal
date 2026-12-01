@@ -73,7 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <section class="page" id="serviceRequest"><h2 class="section-title">Service Request</h2><div class="panel">
 <h3 id="selectedService">Selected Service</h3>
 <div class="notice">यह आवेदन सहायता पोर्टल है। संबंधित सरकारी सेवा का अंतिम आवेदन और स्वीकृति संबंधित विभाग के नियमों पर निर्भर करेगा।</div>
-<p>इस सेवा का आवेदन फॉर्म जल्द उपलब्ध कराया जाएगा।</p>
+<p>इस सेवा का आधिकारिक आवेदन लिंक अभी Admin Panel में नहीं जोड़ा गया है। कृपया सहायता के लिए Admin से संपर्क करें।</p>
 <button class="primary" id="backServices">Back to Services</button>
 </div></section>
 </main></div>
@@ -84,6 +84,23 @@ const SUPABASE_KEY="sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let ALL_SERVICES=[];
+function resolveServiceUrl(service){
+ const supplied=String(service.form_url||"").trim();
+ if(/^https?:\/\//i.test(supplied))return supplied;
+ const n=String(service.name||"").toLowerCase();
+ const rules=[
+  [/aadhaar|aadhar|आधार/,"https://myaadhaar.uidai.gov.in/"],
+  [/pan card|pan application|पैन कार्ड/,"https://www.incometax.gov.in/iec/foportal/"],
+  [/voter|मतदाता|वोटर/,"https://voters.eci.gov.in/"],
+  [/driving.?licen[cs]e|dl application|ड्राइविंग लाइसेंस/,"https://sarathi.parivahan.gov.in/"],
+  [/passport|पासपोर्ट/,"https://www.passportindia.gov.in/"],
+  [/caste|जाति|income certificate|आय प्रमाण|residence certificate|निवास प्रमाण|rtps|लोक सेवा/,"https://serviceonline.bihar.gov.in/"],
+  [/e.?shram|ई.?श्रम/,"https://eshram.gov.in/"],
+  [/pm.?kisan|प्रधानमंत्री किसान/,"https://pmkisan.gov.in/"]
+ ];
+ const match=rules.find(([pattern])=>pattern.test(n));
+ return match?match[1]:"";
+}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -111,8 +128,8 @@ async function renderServices(){
    const desc=document.createElement("p");desc.textContent=service.description||"Service details";
    const btn=document.createElement("button");btn.textContent="Apply Now";
    btn.addEventListener("click",()=>{
-    const url=String(service.form_url||"").trim();
-    if(/^https?:\/\//i.test(url)){window.open(url,"_blank","noopener,noreferrer");return;}
+    const url=resolveServiceUrl(service);
+    if(url){window.open(url,"_blank","noopener,noreferrer");return;}
     document.getElementById("selectedService").textContent=service.name||"Selected Service";
     showPage("serviceRequest");
    });
