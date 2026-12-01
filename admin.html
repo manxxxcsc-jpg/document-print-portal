@@ -37,7 +37,18 @@
 </style>
 </head>
 <body>
-<div id="authMessage">Admin account की जाँच हो रही है...</div>
+<div id="authMessage" style="max-width:440px;margin:35px auto;padding:22px;background:#fff;border-radius:12px;box-shadow:0 5px 25px #10234a18">
+<h2 style="margin:0 0 8px;color:#071b49">Admin Login</h2>
+<p style="color:#78869c;font-size:13px">केवल अधिकृत Admin अकाउंट से लॉगिन करें।</p>
+<form id="adminLoginForm">
+<label style="display:block;font-size:13px;margin:12px 0 6px">Admin Email</label>
+<input id="adminEmail" type="email" required autocomplete="username" value="mxxxcsc@gmail.com" style="width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px">
+<label style="display:block;font-size:13px;margin:12px 0 6px">Password</label>
+<input id="adminPassword" type="password" required autocomplete="current-password" placeholder="अपना Admin password डालें" style="width:100%;padding:12px;border:1px solid #d5dce8;border-radius:7px">
+<button id="adminLoginButton" class="btn" style="width:100%;margin-top:16px">Admin Login</button>
+</form>
+<p id="loginError" style="color:#bd3027;font-size:13px"></p>
+</div>
 <div id="adminApp" hidden>
 <header class="topbar"><div class="brand">DOCUMENT PRINT PORTAL</div><div class="top-right"><span class="admin-pill">Administrator</span><button class="logout" id="logoutBtn">Logout</button></div></header>
 <div class="layout">
@@ -78,15 +89,49 @@ const ADMIN_UID='a29e27b7-1007-4c4e-bddc-2640558561c7';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s);
 let services=[];
-function message(t){$('#authMessage').textContent=t;}
+function showAdmin(){
+ $('#authMessage').hidden=true;
+ $('#adminApp').hidden=false;
+ loadServices();
+}
 async function init(){
  try{
-  const {data:{session},error}=await sb.auth.getSession(); if(error)throw error;
-  if(!session){message('पहले Portal Login पेज से लॉगिन करें।');setTimeout(()=>location.href='auth.html',1200);return;}
-  if(session.user.id!==ADMIN_UID){message('इस अकाउंट को Admin की अनुमति नहीं है। कृपया सही Admin ईमेल से लॉगिन करें।');return;}
-  $('#authMessage').hidden=true;$('#adminApp').hidden=false;await loadServices();
- }catch(e){message('Login जाँच में समस्या: '+e.message);}
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error) throw error;
+  if(session && session.user.id===ADMIN_UID){showAdmin();return;}
+  if(session && session.user.id!==ADMIN_UID){
+    await sb.auth.signOut();
+  }
+ }catch(e){
+  $('#loginError').textContent='Session जाँच में समस्या: '+e.message;
+ }
 }
+$('#adminLoginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=$('#adminLoginButton');
+ button.disabled=true;
+ button.textContent='जाँच हो रही है...';
+ $('#loginError').textContent='';
+ try{
+  const email=$('#adminEmail').value.trim();
+  const password=$('#adminPassword').value;
+  if(email.toLowerCase()!=='mxxxcsc@gmail.com'){
+    throw new Error('कृपया Admin ईमेल mxxxcsc@gmail.com ही डालें।');
+  }
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error) throw error;
+  if(data.user.id!==ADMIN_UID){
+    await sb.auth.signOut();
+    throw new Error('इस ईमेल का User ID Admin UID से मेल नहीं खाता। Supabase में Admin UID जाँचनी होगी।');
+  }
+  showAdmin();
+ }catch(err){
+  $('#loginError').textContent=err.message||'Login नहीं हो पाया।';
+ }finally{
+  button.disabled=false;
+  button.textContent='Admin Login';
+ }
+});
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n===b));if(b.dataset.page==='services')loadServices();}));
 $('#logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.href='auth.html';});
 async function loadServices(){
