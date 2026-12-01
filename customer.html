@@ -234,6 +234,7 @@ document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener
 function closeMoreMenu(){const menu=document.getElementById("moreMenu"),trigger=document.getElementById("moreMenuButton");if(menu)menu.classList.remove("open");if(trigger)trigger.setAttribute("aria-expanded","false");}
 document.getElementById("moreMenuButton").addEventListener("click",event=>{event.stopPropagation();const menu=document.getElementById("moreMenu"),open=menu.classList.toggle("open");event.currentTarget.setAttribute("aria-expanded",String(open));});
 document.addEventListener("click",event=>{if(!event.target.closest(".mobile-header-actions"))closeMoreMenu();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMoreMenu();});
 async function renderServices(){
  renderFeaturedServices();
  const home=document.getElementById("homeServices"),all=document.getElementById("allServices");
