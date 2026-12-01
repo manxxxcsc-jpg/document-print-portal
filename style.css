@@ -48,6 +48,7 @@ body{margin:0;background:#f5f7fb;color:#101828;font-family:Arial,"Noto Sans Deva
 .quick-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .quick-grid a{background:white;border:1px solid #e6eaf0;border-radius:12px;min-height:110px;padding:13px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;color:#172033;font-size:12px;font-weight:700}
 .quick-grid img{width:43px;height:43px;object-fit:contain;padding:4px;background:#edf3ff;border-radius:11px}
+.quick-grid .text-logo{width:43px;height:43px;display:grid;place-items:center;background:#edf3ff;border-radius:11px;color:#0754d5;font-weight:900}
 .service-list{background:#fff;padding:20px;border:1px solid #e7ebf2;border-radius:13px}.service-list h2{margin-bottom:14px}
 .link-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .link-grid a{padding:11px;border:1px solid #e5eaf2;border-radius:8px;color:#164a9b;text-decoration:none;font-size:13px;display:flex;align-items:center;gap:10px;min-height:56px}
@@ -55,8 +56,8 @@ body{margin:0;background:#f5f7fb;color:#101828;font-family:Arial,"Noto Sans Deva
 .note{font-size:12px;color:#667085;line-height:1.6}
 .ippb-box{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#fff,#fff3f6);border:1px solid #f1d8e1;border-radius:14px;padding:25px}
 .ippb-box h2{color:#771536}.price{font-size:38px;font-weight:900;color:#087b42}
-.ippb-brand{display:flex;flex-direction:column;align-items:center;gap:8px;color:#771536;font-weight:900;font-size:22px}
-.ippb-brand img{width:85px;height:85px;object-fit:contain;background:#fff;border-radius:15px;padding:10px}
+.ippb-brand{display:flex;flex-direction:row;align-items:center;gap:12px;color:#771536;font-weight:900;font-size:14px;margin-bottom:12px}
+.ippb-brand img{width:58px;height:58px;object-fit:contain;background:#fff;border:1px solid #f1d8e1;border-radius:12px;padding:7px}
 .nav-logo{font-weight:900;font-size:11px;color:#8e163b;border:1px solid #e8cbd5;padding:4px;border-radius:5px}
 footer{padding:30px 5px 15px;color:#334155}footer p,footer small{color:#64748b;line-height:1.6}
 @media(max-width:1100px){.category-grid{grid-template-columns:repeat(3,1fr)}.quick-grid{grid-template-columns:repeat(4,1fr)}.brand{min-width:220px}.toplinks{gap:12px}}
@@ -72,6 +73,6 @@ footer{padding:30px 5px 15px;color:#334155}footer p,footer small{color:#64748b;l
 .slide h1{font-size:23px}.slide p{font-size:12px}
 .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-card{min-height:200px;padding:14px 8px}
 .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.quick-grid a{font-size:10px;min-height:100px}
-.quick-grid img{width:38px;height:38px}.link-grid{grid-template-columns:1fr 1fr}
+.quick-grid img,.quick-grid .text-logo{width:38px;height:38px}.link-grid{grid-template-columns:1fr 1fr}
 .section h2{font-size:18px}.outline-btn{padding:9px;font-size:10px}.ippb-box{padding:16px}.price{font-size:30px}
 }
