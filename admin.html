@@ -10,14 +10,18 @@
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#10234d}
 button,input{font:inherit}
 button{cursor:pointer}
-#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#06275d,#1267e8)}
-.login-card{background:white;padding:30px;border-radius:14px;width:100%;max-width:410px;box-shadow:0 8px 35px #10234d30}
-.login-card h2{text-align:center;color:#073477;font-size:21px}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#eef4ff}
+.login-card{position:relative;overflow:hidden;background:white;padding:30px 26px;border-radius:26px;width:100%;max-width:440px;min-height:560px;box-shadow:0 18px 55px #0a36731c;border:1px solid #e2eaf8}
+.login-card:before{content:"";position:absolute;top:0;left:0;right:0;height:185px;background:linear-gradient(135deg,#0751b8,#1678ec);border-radius:0 0 48% 18%}
+.login-logo{position:relative;z-index:1;width:142px;height:142px;margin:0 auto 18px;border-radius:50%;background:white;border:6px solid #d9eaff;box-shadow:0 8px 22px #052d7040;display:grid;place-items:center}
+.login-logo svg{width:118px;height:118px}
+.login-card h2{text-align:center;color:#0754bd;font-size:22px;margin:7px 0}
 .login-card p{text-align:center;color:#71809c}
-.login-card input{width:100%;padding:13px;margin:9px 0;border:1px solid #ccd5e4;border-radius:7px}
-.primary{background:#0865e9;color:white;border:0;border-radius:7px;padding:12px 18px}
-.login-card .primary{width:100%;margin-top:12px}
-.link{color:#0865e9;cursor:pointer;text-align:center;margin-top:16px}
+.login-card input{width:100%;height:50px;padding:0 14px;margin:9px 0;border:1px solid #d5deeb;border-radius:11px;font-size:15px}
+.primary{background:linear-gradient(90deg,#0756c5,#1478e9);color:white;border:0;border-radius:10px;padding:14px 18px;font-weight:bold}
+.login-card .primary{width:100%;margin-top:12px;font-size:16px}
+.link{color:#0865e9;cursor:pointer;text-align:right;margin-top:16px;font-size:13px;font-weight:bold}
+#loginMessage{font-size:13px;line-height:1.5}
 #app{display:none}
 .sidebar{position:fixed;left:0;top:0;bottom:0;width:264px;background:#06285f;color:white;overflow-y:auto;z-index:10}
 .brand{padding:22px 18px;border-bottom:1px solid #ffffff22;font-weight:bold;font-size:19px}
@@ -74,8 +78,9 @@ footer{padding:20px;color:#71809c;font-size:12px}
 
 <div id="loginScreen">
  <div class="login-card">
+  <div class="login-logo"><svg viewBox="0 0 160 160" aria-label="DPP Logo"><circle cx="80" cy="80" r="72" fill="#fff" stroke="#176bd1" stroke-width="5"/><path d="M42 43h37l16 16v54H42z" fill="#eef6ff" stroke="#0754bd" stroke-width="4"/><path d="M79 43v18h16M53 73h30M53 84h30M53 95h23" fill="none" stroke="#1473df" stroke-width="4" stroke-linecap="round"/><path d="M91 108l10 10 18-22" fill="none" stroke="#0c8a54" stroke-width="5" stroke-linecap="round"/><text x="80" y="139" text-anchor="middle" font-family="Arial" font-size="20" font-weight="900" fill="#0754bd">DPP</text></svg></div>
   <h2>DOCUMENT PRINT PORTAL</h2>
-  <p>Administrator Login</p>
+  <p>Welcome Admin! Secure Login</p>
   <input id="loginEmail" type="email" value="mxxxcsc@gmail.com" placeholder="Admin Email">
   <input id="loginPassword" type="password" placeholder="Password">
   <button class="primary" style="width:100%;margin-top:12px" onclick="adminLogin()">Login to Admin Panel</button>
