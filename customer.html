@@ -9,6 +9,13 @@
 body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .header{height:65px;background:#071b49;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:10}
 .brand{font-weight:bold;font-size:17px}.header button{background:#e74c3c;color:white;border:0;padding:10px 13px;border-radius:7px;font-weight:bold;cursor:pointer}
+.mobile-header-actions{display:none;position:relative;align-items:center;gap:8px}
+.mobile-header-actions .services-shortcut{background:#fff;color:#0d438f}
+.mobile-header-actions .more-button{background:#123b79;color:#fff;font-size:25px;line-height:1;padding:6px 12px}
+.more-menu{display:none;position:absolute;right:0;top:calc(100% + 10px);width:225px;background:#fff;border:1px solid #e4eaf5;border-radius:12px;box-shadow:0 10px 28px #071b4930;padding:8px;z-index:50}
+.more-menu.open{display:block}
+.more-menu button{display:block;width:100%;text-align:left;background:#fff;color:#263650;padding:12px;border-radius:8px;font-size:14px}
+.more-menu button:hover{background:#eaf1ff;color:#10418c}
 .layout{display:flex;min-height:calc(100vh - 65px)}
 .sidebar{width:235px;background:#fff;padding:20px 12px;box-shadow:2px 0 12px #10234a0d}
 .sidebar h3{font-size:13px;color:#8793a8;padding:0 12px}
@@ -48,12 +55,28 @@ body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .field{margin-bottom:15px}.notice{padding:13px;background:#fff6df;color:#815b0a;border-radius:8px;font-size:13px;line-height:1.5}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5}th{background:#f7f9fc}
 .empty{color:#8490a3;text-align:center;padding:25px}
-@media(max-width:800px){.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:9px;gap:5px}.sidebar h3{display:none}.sidebar button{white-space:nowrap;width:auto;margin:0;padding:11px}.main{padding:15px}.stats{grid-template-columns:1fr 1fr}.services{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.layout{display:block}.sidebar{display:none}.mobile-header-actions{display:flex}.header{height:60px;padding:0 12px;gap:8px}.brand{font-size:13px;max-width:calc(100% - 150px)}#logoutButton{display:none}.main{padding:15px}.stats{grid-template-columns:1fr 1fr}.services{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
 @media(max-width:430px){.services{grid-template-columns:1fr 1fr;gap:9px}.service{padding:13px}.service h3{font-size:14px}.service p{font-size:12px}.welcome h2{font-size:19px}.stats{gap:9px}.stat{padding:13px}.brand{font-size:14px}}
 </style>
 </head>
 <body>
-<header class="header"><div class="brand">DOCUMENT PRINT PORTAL</div><button id="logoutButton">Logout</button></header>
+<header class="header">
+ <div class="brand">DOCUMENT PRINT PORTAL</div>
+ <div class="mobile-header-actions">
+  <button type="button" class="services-shortcut" id="servicesShortcut">📋 Services</button>
+  <button type="button" class="more-button" id="moreMenuButton" aria-label="More menu" aria-expanded="false">⋮</button>
+  <div class="more-menu" id="moreMenu">
+   <button type="button" data-page="home">🏠 Dashboard</button>
+   <button type="button" data-page="rtpsCertificates">📄 RTPS Certificate</button>
+   <button type="button" data-page="applications">📁 My Applications</button>
+   <button type="button" data-page="payments">💳 Payment History</button>
+   <button type="button" data-page="wallet">⭐ Wallet Points</button>
+   <button type="button" data-page="profile">👤 My Profile</button>
+   <button type="button" id="logoutMenuButton">↪ Logout</button>
+  </div>
+ </div>
+ <button id="logoutButton">Logout</button>
+</header>
 <div class="layout">
 <aside class="sidebar">
 <h3>RETAILER MENU</h3>
@@ -204,7 +227,11 @@ function showPage(page){
  const selected=document.getElementById(page);if(selected)selected.classList.add("active");
  document.querySelectorAll(".sidebar button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
 }
-document.querySelectorAll(".sidebar button").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
+document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>{showPage(button.dataset.page);closeMoreMenu();}));
+function closeMoreMenu(){const menu=document.getElementById("moreMenu"),trigger=document.getElementById("moreMenuButton");if(menu)menu.classList.remove("open");if(trigger)trigger.setAttribute("aria-expanded","false");}
+document.getElementById("servicesShortcut").addEventListener("click",()=>showPage("services"));
+document.getElementById("moreMenuButton").addEventListener("click",event=>{event.stopPropagation();const menu=document.getElementById("moreMenu"),open=menu.classList.toggle("open");event.currentTarget.setAttribute("aria-expanded",String(open));});
+document.addEventListener("click",event=>{if(!event.target.closest(".mobile-header-actions"))closeMoreMenu();});
 async function renderServices(){
  renderFeaturedServices();
  const home=document.getElementById("homeServices"),all=document.getElementById("allServices");
@@ -269,11 +296,13 @@ document.addEventListener("click",async event=>{
 });
 
 document.getElementById("backServices").addEventListener("click",()=>showPage("services"));
-document.getElementById("logoutButton").addEventListener("click",async()=>{
+async function performLogout(){
  const {error}=await supabaseClient.auth.signOut();
  if(error){alert("Logout नहीं हो पाया। कृपया दोबारा कोशिश करें।");return;}
  window.location.href="auth.html";
-});
+}
+document.getElementById("logoutButton").addEventListener("click",performLogout);
+document.getElementById("logoutMenuButton").addEventListener("click",performLogout);
 async function loadWallet(){
  const balance=document.getElementById("walletBalance"),qrBox=document.getElementById("walletQrBox"),history=document.getElementById("walletHistory"),transactionHistory=document.getElementById("walletTransactionHistory");
  const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user)return;
