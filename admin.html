@@ -116,7 +116,7 @@ footer{padding:20px;color:#71809c;font-size:12px}
  </aside>
 
  <header class="topbar">
-  <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu mobile-menu-button" type="button" onclick="toggleMenu()" aria-label="Open admin menu"><span class="mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>Admin Dashboard</div>
+  <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu mobile-menu-button" id="adminMenuButton" type="button" onclick="toggleMenu(event)" aria-label="Open admin menu" aria-expanded="false"><span class="mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>Admin Dashboard</div>
   <div>Administrator &nbsp; ● Online &nbsp; <button onclick="adminLogout()">Logout</button></div>
  </header>
 
