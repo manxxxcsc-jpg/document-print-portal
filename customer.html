@@ -13,7 +13,7 @@ body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .mobile-header-actions .more-button{width:42px;height:42px;margin-top:7px;padding:0;border:1px solid #ffffff70;border-radius:50%;background:#123b79;color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px #0003}
 .menu-lines{width:18px;height:14px;display:flex;flex-direction:column;justify-content:space-between}
 .menu-lines i{display:block;width:18px;height:2px;border-radius:2px;background:#fff}
-.more-menu{display:none;position:absolute;right:0;top:calc(100% + 10px);width:225px;background:#fff;border:1px solid #e4eaf5;border-radius:12px;box-shadow:0 10px 28px #071b4930;padding:8px;z-index:50}
+.more-menu{display:none;position:absolute;left:0;right:auto;top:calc(100% + 10px);width:225px;background:#fff;border:1px solid #e4eaf5;border-radius:12px;box-shadow:0 10px 28px #071b4930;padding:8px;z-index:50}
 .more-menu.open{display:block}
 .more-menu button{display:block;width:100%;text-align:left;background:#fff;color:#263650;padding:12px;border-radius:8px;font-size:14px}
 .more-menu button:hover{background:#eaf1ff;color:#10418c}
@@ -56,7 +56,7 @@ body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .field{margin-bottom:15px}.notice{padding:13px;background:#fff6df;color:#815b0a;border-radius:8px;font-size:13px;line-height:1.5}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5}th{background:#f7f9fc}
 .empty{color:#8490a3;text-align:center;padding:25px}
-@media(max-width:800px){.layout{display:block}.sidebar{display:none}.mobile-header-actions{display:flex}.header{height:60px;padding:0 12px;gap:8px}.brand{font-size:13px;max-width:calc(100% - 70px)}#logoutButton{display:none}.main{padding:15px}.stats{grid-template-columns:1fr 1fr}.services{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}#home .section-title,#homeFeaturedServices,#homeServices,#home .panel[style*="margin-bottom:18px"]{display:none}}
+@media(max-width:800px){.layout{display:block}.sidebar{display:none}.mobile-header-actions{display:flex;order:-1}.header{height:60px;padding:0 12px;gap:8px}.brand{font-size:13px;max-width:calc(100% - 70px);text-align:right}#logoutButton{display:none}.main{padding:15px}.stats{grid-template-columns:1fr 1fr}.services{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
 @media(max-width:430px){.services{grid-template-columns:1fr 1fr;gap:9px}.service{padding:13px}.service h3{font-size:14px}.service p{font-size:12px}.welcome h2{font-size:19px}.stats{gap:9px}.stat{padding:13px}.brand{font-size:14px}}
 </style>
 </head>
@@ -71,8 +71,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
    <button type="button" data-page="rtpsCertificates">📄 RTPS Certificate</button>
    <button type="button" data-page="applications">📁 My Applications</button>
    <button type="button" data-page="payments">💳 Payment History</button>
-   <button type="button" data-page="wallet">⭐ Wallet Points</button>
+   <button type="button" data-page="wallet" data-scroll-to="walletBalanceSection">💰 Wallet Balance</button>
+   <button type="button" data-page="wallet" data-scroll-to="walletRechargeSection">➕ Wallet Recharge</button>
    <button type="button" data-page="profile">👤 My Profile</button>
+   <button type="button" onclick="window.location.href='reset-password.html'">🔐 Change Password</button>
    <button type="button" id="logoutMenuButton">↪ Logout</button>
   </div>
  </div>
@@ -106,11 +108,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <section class="page" id="services"><h2 class="section-title">All Services</h2><div id="allFeaturedServices" class="featured-groups"></div><div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><button class="primary" type="button" data-paid-url="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" data-paid-name="Apply New PAN Card">Apply New PAN Card</button></div><div class="services" id="allServices"></div></section>
 <section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><div id="myApplications" class="empty">आवेदन लोड हो रहे हैं...</div></div></section>
 <section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>ऑनलाइन पेमेंट गेटवे जुड़ने तक सभी नए आवेदन Pending रहेंगे।</p><div id="myPayments" class="empty">Payment details लोड हो रहे हैं...</div></div></section><section class="page" id="wallet">
-<h2 class="section-title">My Wallet Points</h2>
+<h2 class="section-title" id="walletBalanceSection">My Wallet Points</h2>
 <div class="stats" style="grid-template-columns:1fr">
  <div class="stat"><span>Available Wallet Points</span><h2 id="walletBalance">0</h2></div>
 </div>
-<div class="panel">
+<div class="panel" id="walletRechargeSection">
  <h3>Wallet Recharge / Points खरीदें</h3>
  <p>नीचे दिए QR को अपने UPI ऐप से स्कैन करके भुगतान करें। भुगतान के बाद UTR/Transaction ID और स्क्रीनशॉट जमा करें। Admin भुगतान जाँचकर आपके Wallet में Points जोड़ेगा।</p>
  <div id="walletQrBox" style="text-align:center;padding:12px;background:#f7f9fc;border-radius:10px;margin:14px 0">Payment QR लोड हो रहा है...</div>
