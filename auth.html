@@ -46,10 +46,11 @@ input{
 .back{text-align:center;margin-top:20px}
 .back a{color:#0b367d;text-decoration:none;font-size:14px}
 .note{text-align:center;color:#667085;font-size:12px;line-height:1.5;margin-top:18px}
+.forgot{text-align:right;margin-top:12px;font-size:14px}
+.forgot a{color:#0b367d;text-decoration:none}
 </style>
 </head>
 <body>
-
 <main class="container">
  <div class="logo">
   <h2>DOCUMENT PRINT PORTAL</h2>
@@ -66,7 +67,6 @@ input{
    <label for="fullName">पूरा नाम</label>
    <input id="fullName" type="text" autocomplete="name" placeholder="अपना पूरा नाम">
   </div>
-
   <div class="field" id="mobileField" hidden>
    <label for="mobile">मोबाइल नंबर</label>
    <input id="mobile" type="tel" inputmode="numeric"
@@ -78,7 +78,6 @@ input{
    <input id="email" type="email" autocomplete="email"
     required placeholder="अपना ईमेल">
   </div>
-
   <div class="field">
    <label for="password">पासवर्ड</label>
    <input id="password" type="password" minlength="6"
@@ -86,6 +85,7 @@ input{
   </div>
 
   <button class="submit" id="submitButton" type="submit">Login करें</button>
+  <p class="forgot" id="forgotWrap"><a href="#" id="forgotPassword">पासवर्ड भूल गए?</a></p>
  </form>
 
  <div id="message" role="status" aria-live="polite"></div>
@@ -93,7 +93,6 @@ input{
  <div class="back">
   <a href="index.html">← Home Page पर वापस जाएँ</a>
  </div>
-
  <p class="note">
   यह स्वतंत्र ग्राहक पोर्टल है। अपना पासवर्ड किसी के साथ साझा न करें।
  </p>
@@ -109,7 +108,6 @@ const SUPABASE_URL =
 
 const SUPABASE_KEY =
 "sb_publishable_dhSZBXxG55QiwYU_Blc4iw__rCCTL6G";
-
 const form = document.getElementById("authForm");
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
@@ -121,7 +119,8 @@ const email = document.getElementById("email");
 const password = document.getElementById("password");
 const submitButton = document.getElementById("submitButton");
 const message = document.getElementById("message");
-
+const forgotWrap = document.getElementById("forgotWrap");
+const forgotPassword = document.getElementById("forgotPassword");
 let mode = "login";
 
 function showMessage(text,type) {
@@ -137,10 +136,10 @@ function setMode(value) {
  mobileField.hidden = !registering;
  fullName.required = registering;
  mobile.required = registering;
+ forgotWrap.hidden = registering;
 
  password.autocomplete = registering
   ? "new-password" : "current-password";
-
  loginTab.classList.toggle("active",!registering);
  registerTab.classList.toggle("active",registering);
 
@@ -164,6 +163,37 @@ function getClient() {
  );
 }
 
+forgotPassword.addEventListener("click",async(event) => {
+ event.preventDefault();
+ const userEmail = email.value.trim();
+
+ if (!userEmail) {
+  showMessage("पहले अपना ईमेल पता लिखें।","error");
+  email.focus();
+  return;
+ }
+
+ forgotPassword.style.pointerEvents = "none";
+ showMessage("पासवर्ड रीसेट लिंक भेजा जा रहा है...","success");
+
+ try {
+  const client = getClient();
+  const {error} = await client.auth.resetPasswordForEmail(
+   userEmail,
+   {
+    redirectTo:"https://document-print-portal.pages.dev/reset-password.html"
+   }
+  );
+
+  if (error) throw error;
+  showMessage("पासवर्ड बदलने का लिंक आपके ईमेल पर भेज दिया गया है। ईमेल में आया नया लिंक खोलें।","success");
+ } catch(error) {
+  showMessage(error.message || "लिंक भेजने में समस्या हुई।","error");
+ } finally {
+  forgotPassword.style.pointerEvents = "auto";
+ }
+});
+
 form.addEventListener("submit",async(event) => {
  event.preventDefault();
 
@@ -172,7 +202,6 @@ form.addEventListener("submit",async(event) => {
  submitButton.disabled = true;
  submitButton.textContent = "कृपया प्रतीक्षा करें...";
  message.className = "";
-
  try {
   const client = getClient();
   const userEmail = email.value.trim();
@@ -186,7 +215,6 @@ form.addEventListener("submit",async(event) => {
    if (!/^[0-9]{10}$/.test(phone)) {
     throw new Error("सही 10 अंकों का मोबाइल नंबर लिखें।");
    }
-
    const {data,error} = await client.auth.signUp({
     email:userEmail,
     password:userPassword,
@@ -201,7 +229,6 @@ form.addEventListener("submit",async(event) => {
    });
 
    if (error) throw error;
-
    if (data.session) {
     showMessage("Registration सफल! आप Login हो गए हैं।","success");
     window.location.assign("customer.html");
@@ -219,7 +246,6 @@ form.addEventListener("submit",async(event) => {
    });
 
    if (error) throw error;
-
    if (data.session) {
     showMessage("Login सफल!","success");
     window.location.assign("customer.html");
@@ -240,7 +266,6 @@ async function checkSession() {
   const client = getClient();
   const {data,error} = await client.auth.getSession();
   if (error) throw error;
-
   if (data.session) {
    window.location.replace("customer.html");
   }
