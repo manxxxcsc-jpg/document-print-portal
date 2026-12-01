@@ -48,6 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <button data-page="services">📋 All Services</button>
 <button data-page="applications">📁 My Applications</button>
 <button data-page="payments">💳 Payment History</button>
+<button data-page="wallet">⭐ Wallet Points</button>
 <button data-page="profile">👤 My Profile</button>
 </aside>
 <main class="main">
@@ -65,7 +66,25 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 </section>
 <section class="page" id="services"><h2 class="section-title">All Services</h2><div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><a class="primary" href="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;text-align:center">Apply New PAN Card</a></div><div class="services" id="allServices"></div></section>
 <section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><div id="myApplications" class="empty">आवेदन लोड हो रहे हैं...</div></div></section>
-<section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>ऑनलाइन पेमेंट गेटवे जुड़ने तक सभी नए आवेदन Pending रहेंगे।</p><div id="myPayments" class="empty">Payment details लोड हो रहे हैं...</div></div></section>
+<section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>ऑनलाइन पेमेंट गेटवे जुड़ने तक सभी नए आवेदन Pending रहेंगे।</p><div id="myPayments" class="empty">Payment details लोड हो रहे हैं...</div></div></section><section class="page" id="wallet">
+<h2 class="section-title">My Wallet Points</h2>
+<div class="stats" style="grid-template-columns:1fr">
+ <div class="stat"><span>Available Wallet Points</span><h2 id="walletBalance">0</h2></div>
+</div>
+<div class="panel">
+ <h3>Wallet Recharge / Points खरीदें</h3>
+ <p>नीचे दिए QR को अपने UPI ऐप से स्कैन करके भुगतान करें। भुगतान के बाद UTR/Transaction ID और स्क्रीनशॉट जमा करें। Admin भुगतान जाँचकर आपके Wallet में Points जोड़ेगा।</p>
+ <div id="walletQrBox" style="text-align:center;padding:12px;background:#f7f9fc;border-radius:10px;margin:14px 0">Payment QR लोड हो रहा है...</div>
+ <form id="walletTopupForm">
+  <div class="field"><label>भुगतान राशि (₹)</label><input id="walletAmount" type="number" min="1" step="0.01" required placeholder="जैसे 500"></div>
+  <div class="field"><label>UTR / Transaction ID</label><input id="walletUtr" type="text" required maxlength="80" placeholder="UPI Transaction ID लिखें"></div>
+  <div class="field"><label>Payment Screenshot अपलोड करें</label><input id="walletProof" type="file" accept="image/jpeg,image/png,application/pdf" required></div>
+  <button class="primary" id="walletSubmit" type="submit">Payment Details जमा करें</button>
+ </form>
+ <div id="walletMessage" class="notice" style="margin-top:14px" role="status">Admin भुगतान verify करने के बाद Points जोड़ेंगे।</div>
+</div>
+<div class="panel"><h3>Wallet Recharge History</h3><div id="walletHistory" class="empty">History लोड हो रही है...</div></div>
+</section>
 <section class="page" id="profile"><h2 class="section-title">My Profile</h2><div class="panel"><div class="profile-grid">
 <div class="field"><label>पूरा नाम</label><input id="profileName" readonly></div>
 <div class="field"><label>ईमेल</label><input id="profileEmail" readonly></div>
@@ -147,6 +166,40 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
  if(error){alert("Logout नहीं हो पाया। कृपया दोबारा कोशिश करें।");return;}
  window.location.href="auth.html";
 });
+async function loadWallet(){
+ const balance=document.getElementById("walletBalance"),qrBox=document.getElementById("walletQrBox"),history=document.getElementById("walletHistory");
+ const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user)return;
+ const [wallet,settings,topups]=await Promise.all([
+  supabaseClient.from("wallet_accounts").select("balance_points").eq("user_id",user.id).maybeSingle(),
+  supabaseClient.from("wallet_settings").select("qr_public_url,upi_id").eq("id",true).maybeSingle(),
+  supabaseClient.from("wallet_topups").select("amount,utr,status,points_to_credit,created_at,admin_note").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50)
+ ]);
+ if(wallet.error){balance.textContent="—";document.getElementById("walletMessage").textContent="Wallet SQL setup चलाएँ: "+wallet.error.message;}else balance.textContent=Number(wallet.data?.balance_points||0).toLocaleString("en-IN");
+ const setting=settings.data;
+ if(setting?.qr_public_url){qrBox.innerHTML='<img src="'+escapeHtml(setting.qr_public_url)+'" alt="Payment QR" style="width:min(260px,100%);height:auto;object-fit:contain"><p><b>UPI ID:</b> '+escapeHtml(setting.upi_id||"QR से भुगतान करें")+'</p>';}
+ else qrBox.textContent="Admin ने अभी Payment QR अपलोड नहीं किया है।";
+ if(topups.error){history.textContent="History Error: "+topups.error.message;return;}
+ const rows=topups.data||[];
+ history.innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>राशि</th><th>UTR</th><th>Status</th><th>Points</th><th>Date</th></tr>'+rows.map(x=>'<tr><td>₹'+escapeHtml(x.amount)+'</td><td>'+escapeHtml(x.utr)+'</td><td>'+escapeHtml(x.status)+'</td><td>'+escapeHtml(x.points_to_credit||0)+'</td><td>'+new Date(x.created_at).toLocaleDateString("hi-IN")+'</td></tr>').join("")+'</table></div>':'अभी कोई Wallet Recharge नहीं है।';
+}
+document.getElementById("walletTopupForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=document.getElementById("walletSubmit"),message=document.getElementById("walletMessage");
+ const auth=await supabaseClient.auth.getUser(),user=auth.data.user;if(!user){message.textContent="कृपया Login करें।";return;}
+ const amount=Number(document.getElementById("walletAmount").value),utr=document.getElementById("walletUtr").value.trim(),file=document.getElementById("walletProof").files[0];
+ if(!amount||amount<=0||!utr||!file){message.textContent="राशि, UTR और स्क्रीनशॉट भरें।";return;}
+ if(file.size>10*1024*1024){message.textContent="Screenshot/PDF 10 MB से छोटी होनी चाहिए।";return;}
+ if(!["image/jpeg","image/png","application/pdf"].includes(file.type)){message.textContent="केवल JPG, PNG या PDF स्वीकार है।";return;}
+ btn.disabled=true;btn.textContent="जमा हो रहा है...";
+ try{
+  const id=crypto.randomUUID(),safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+id+"/"+safe;
+  const upload=await supabaseClient.storage.from("wallet-payment-proofs").upload(path,file,{contentType:file.type,upsert:false});
+  if(upload.error)throw upload.error;
+  const result=await supabaseClient.from("wallet_topups").insert({id,user_id:user.id,amount,utr,proof_path:path,status:"pending",points_to_credit:0});
+  if(result.error)throw result.error;
+  e.target.reset();message.textContent="Payment proof जमा हो गया। Admin जाँच के बाद Wallet Points जोड़ेंगे।";await loadWallet();
+ }catch(err){message.textContent=err.message||"Payment request जमा नहीं हुआ।";}
+ finally{btn.disabled=false;btn.textContent="Payment Details जमा करें";}
+});
 async function startDashboard(){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error||!data.user){window.location.href="auth.html";return;}
@@ -158,6 +211,7 @@ async function startDashboard(){
  document.getElementById("profileMobile").value=metadata.mobile||"";
  await renderServices();
  await loadMyApplications();
+ await loadWallet();
 }
 
 async function loadMyApplications(){
