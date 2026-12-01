@@ -23,7 +23,20 @@ body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
 .stat span{color:#78869c;font-size:13px}.stat h2{margin:9px 0 0;color:#103c80;font-size:25px}
 .services{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .service{background:#fff;padding:19px;border-radius:12px;box-shadow:0 3px 12px #10234a0a;border:1px solid #edf0f6}
-.service .icon{font-size:29px}.service h3{font-size:16px;margin:12px 0 7px}
+.service .icon{font-size:29px}
+.featured-groups{display:grid;gap:20px;margin:12px 0 24px}
+.featured-group h3{font-size:17px;color:#123b79;margin:0 0 12px}
+.featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.featured-card{background:#fff;border:1px solid #e5ebf5;border-radius:12px;padding:15px;box-shadow:0 3px 12px #10234a0a;display:flex;flex-direction:column;min-width:0}
+.featured-logo{width:54px;height:54px;object-fit:contain;border-radius:10px;background:#f7f9fc;padding:5px;margin-bottom:10px}
+.featured-fallback{width:54px;height:54px;border-radius:10px;background:#eaf1ff;color:#10418c;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;margin-bottom:10px}
+.featured-card h4{font-size:15px;margin:0 0 7px}
+.featured-card p{font-size:12px;color:#748198;line-height:1.5;flex:1;margin:0 0 10px}
+.featured-meta{font-size:11px;color:#0b7b4b;margin:0 0 10px}
+.featured-card button{background:#0d438f;color:white;border:0;padding:10px;border-radius:7px;font-weight:bold;cursor:pointer}
+@media(max-width:800px){.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.featured-grid{gap:9px}.featured-card{padding:12px}.featured-card h4{font-size:13px}}
+.service h3{font-size:16px;margin:12px 0 7px}
 .service p{font-size:13px;color:#77849a;line-height:1.5;min-height:38px}
 .service button,.primary{background:#0d438f;color:#fff;border:0;padding:10px 14px;border-radius:7px;font-weight:bold;cursor:pointer}
 .page{display:none}.page.active{display:block}
@@ -61,10 +74,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 </div>
 <h2 class="section-title">PAN Card Services</h2>
 <div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><button class="primary" type="button" data-paid-url="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" data-paid-name="Apply New PAN Card">Apply New PAN Card</button></div>
+<h2 class="section-title">Banking & Government Services</h2><div id="homeFeaturedServices" class="featured-groups"></div>
 <h2 class="section-title">All Available Services</h2>
 <div class="services" id="homeServices"></div>
 </section>
-<section class="page" id="services"><h2 class="section-title">All Services</h2><div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><button class="primary" type="button" data-paid-url="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" data-paid-name="Apply New PAN Card">Apply New PAN Card</button></div><div class="services" id="allServices"></div></section>
+<section class="page" id="services"><h2 class="section-title">All Services</h2><div id="allFeaturedServices" class="featured-groups"></div><div class="panel" style="margin-bottom:18px"><p>नया Instant e-PAN कार्ड बनाने के लिए Income Tax Department की आधिकारिक वेबसाइट पर जाएँ।</p><button class="primary" type="button" data-paid-url="https://eportal.incometax.gov.in/iec/foservices/#/pre-login/instant-e-pan" data-paid-name="Apply New PAN Card">Apply New PAN Card</button></div><div class="services" id="allServices"></div></section>
 <section class="page" id="applications"><h2 class="section-title">My Applications</h2><div class="panel"><div id="myApplications" class="empty">आवेदन लोड हो रहे हैं...</div></div></section>
 <section class="page" id="payments"><h2 class="section-title">Payment History</h2><div class="panel"><p>ऑनलाइन पेमेंट गेटवे जुड़ने तक सभी नए आवेदन Pending रहेंगे।</p><div id="myPayments" class="empty">Payment details लोड हो रहे हैं...</div></div></section><section class="page" id="wallet">
 <h2 class="section-title">My Wallet Points</h2>
@@ -108,6 +122,48 @@ const DEFAULT_WALLET_UPI="manishkumar3m5@ybl";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let ALL_SERVICES=[];
+
+const FEATURED_SERVICE_GROUPS=[
+ {title:"Banking & Account Opening",items:[
+  {name:"SBI Savings Account",desc:"SBI YONO के आधिकारिक पोर्टल से Savings Account आवेदन शुरू करें।",url:"https://sbi.bank.in/web/yono/insta-plus-savings-bank-account",domain:"sbi.bank.in",initial:"SBI"},
+  {name:"HDFC Bank Account Opening",desc:"HDFC Bank के आधिकारिक InstaAccount से ऑनलाइन आवेदन करें।",url:"https://www.hdfc.bank.in/savings-account/insta-account",domain:"hdfc.bank.in",initial:"HDFC"},
+  {name:"Airtel Payments Bank",desc:"Airtel Payments Bank के आधिकारिक पोर्टल से अकाउंट प्रक्रिया शुरू करें।",url:"https://www.airtelpayments.bank.in/register",domain:"airtelpayments.bank.in",initial:"APB"}
+ ]},
+ {title:"Government Cards",items:[
+  {name:"e-Shram Card Registration",desc:"असंगठित क्षेत्र के पात्र कामगारों के लिए सरकारी e-Shram पंजीकरण।",url:"https://register.eshram.gov.in/#/user/self",domain:"eshram.gov.in",initial:"eS"},
+  {name:"Ayushman Bharat Card",desc:"PM-JAY Beneficiary Portal पर पात्रता जाँच और कार्ड प्रक्रिया।",url:"https://beneficiary.nha.gov.in/",domain:"nha.gov.in",initial:"AB"}
+ ]},
+ {title:"Bihar RTPS Certificates",items:[
+  {name:"Jaati Praman Patra",desc:"बिहार का जाति प्रमाण पत्र आवेदन — ServicePlus पोर्टल।",url:"https://serviceonline.bihar.gov.in/",domain:"serviceonline.bihar.gov.in",initial:"RTPS"},
+  {name:"Aay Praman Patra",desc:"बिहार का आय प्रमाण पत्र आवेदन — ServicePlus पोर्टल।",url:"https://serviceonline.bihar.gov.in/",domain:"serviceonline.bihar.gov.in",initial:"RTPS"},
+  {name:"Niwas Praman Patra",desc:"बिहार का निवास प्रमाण पत्र आवेदन — ServicePlus पोर्टल।",url:"https://serviceonline.bihar.gov.in/",domain:"serviceonline.bihar.gov.in",initial:"RTPS"}
+ ]}
+];
+function renderFeaturedServices(){
+ ["homeFeaturedServices","allFeaturedServices"].forEach(id=>{
+  const root=document.getElementById(id);if(!root)return;root.replaceChildren();
+  FEATURED_SERVICE_GROUPS.forEach(group=>{
+   const section=document.createElement("section");section.className="featured-group";
+   const heading=document.createElement("h3");heading.textContent=group.title;section.append(heading);
+   const grid=document.createElement("div");grid.className="featured-grid";
+   group.items.forEach(item=>{
+    const card=document.createElement("article");card.className="featured-card";
+    const logo=document.createElement("img");logo.className="featured-logo";logo.alt=item.name+" logo";
+    logo.src="https://logo.clearbit.com/"+item.domain+"?size=128";
+    const fallback=document.createElement("div");fallback.className="featured-fallback";fallback.textContent=item.initial;
+    logo.onerror=()=>{logo.replaceWith(fallback);};
+    const title=document.createElement("h4");title.textContent=item.name;
+    const desc=document.createElement("p");desc.textContent=item.desc;
+    const meta=document.createElement("div");meta.className="featured-meta";meta.textContent="सेवा शुल्क: 10 Wallet Points (₹10)";
+    const btn=document.createElement("button");btn.type="button";btn.textContent="Apply Now";
+    btn.addEventListener("click",()=>chargeAndContinue(item.name,item.url,btn));
+    card.append(logo,title,desc,meta,btn);grid.append(card);
+   });
+   section.append(grid);root.append(section);
+  });
+ });
+}
+
 function resolveServiceUrl(service){
  const supplied=String(service.form_url||"").trim();
  if(/^https?:\/\//i.test(supplied))return supplied;
@@ -134,6 +190,7 @@ function showPage(page){
 }
 document.querySelectorAll(".sidebar button").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
 async function renderServices(){
+ renderFeaturedServices();
  const home=document.getElementById("homeServices"),all=document.getElementById("allServices");
  home.innerHTML='<div class="empty">सेवाएँ लोड हो रही हैं...</div>';
  all.innerHTML='<div class="empty">सेवाएँ लोड हो रही हैं...</div>';
