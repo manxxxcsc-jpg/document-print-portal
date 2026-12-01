@@ -187,6 +187,8 @@ class MainActivity : Activity() {
           document.addEventListener('click',function(e){
             var target=e.target && e.target.closest ? e.target.closest('a,button,[role="button"],input[type="submit"],input[type="button"],.service,.featured-card') : null;
             if(!target || target.disabled || target.getAttribute('aria-disabled')==='true') return;
+            // Menu toggles and in-app navigation should open/close immediately, not show the full-screen processing overlay.
+            if(target.matches('.more-button,.mobile-menu-button,.more-menu button,.sidebar button[data-page]')) return;
             show();
           },true);
           document.addEventListener('submit',function(){show();},true);
