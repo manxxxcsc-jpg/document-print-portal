@@ -1,6 +1,13 @@
 package com.documentprintportal.app
 
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.provider.Telephony
+import android.webkit.JavascriptInterface
+import org.json.JSONObject
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -25,6 +32,34 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val filePickerRequest = 4102
     private val portalHost = "document-print-portal.pages.dev"
+    private val epfoSmsPermissionRequest = 4207
+    private var pendingEpfoCall = false
+    private var epfoReceiverRegistered = false
+
+    private val epfoBridge = object {
+        @JavascriptInterface
+        fun startEpfoMissedCall() {
+            runOnUiThread { beginEpfoBalanceCheck() }
+        }
+    }
+
+    private val epfoSmsReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
+            val messages = try { Telephony.Sms.Intents.getMessagesFromIntent(intent) } catch (_: Exception) { emptyArray() }
+            if (messages.isEmpty()) return
+            val sender = messages.firstOrNull()?.originatingAddress.orEmpty()
+            val body = messages.joinToString("\\n") { it.messageBody.orEmpty() }
+            val looksLikeEpfo = sender.contains("EPFO", ignoreCase = true) || body.contains("EPFO", ignoreCase = true)
+            val hasBalance = Regex("balance|employee share|employer share|passbook", RegexOption.IGNORE_CASE).containsMatchIn(body)
+            if (looksLikeEpfo && hasBalance) {
+                runOnUiThread {
+                    val safeBody = JSONObject.quote(body)
+                    webView.evaluateJavascript("window.onEpfoSmsReceived && window.onEpfoSmsReceived($safeBody)", null)
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +92,13 @@ class MainActivity : Activity() {
         }
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                val host = try { Uri.parse(url).host } catch (_: Exception) { null }
+                if (host == portalHost) webView.addJavascriptInterface(epfoBridge, "DPPAndroid")
+                else webView.removeJavascriptInterface("DPPAndroid")
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 view?.evaluateJavascript(DPP_LOADING_SCRIPT, null)
@@ -153,6 +195,56 @@ class MainActivity : Activity() {
         })();
     """.trimIndent()
 
+    private fun beginEpfoBalanceCheck() {
+        if (checkSelfPermission(android.Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
+            pendingEpfoCall = true
+            requestPermissions(arrayOf(android.Manifest.permission.RECEIVE_SMS), epfoSmsPermissionRequest)
+            return
+        }
+        registerEpfoSmsReceiver()
+        openEpfoDialer()
+    }
+
+    private fun registerEpfoSmsReceiver() {
+        if (epfoReceiverRegistered) return
+        val filter = IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(epfoSmsReceiver, filter, "android.permission.BROADCAST_SMS", null, Context.RECEIVER_EXPORTED)
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(epfoSmsReceiver, filter, "android.permission.BROADCAST_SMS", null)
+            }
+            epfoReceiverRegistered = true
+        } catch (_: Exception) {
+            Toast.makeText(this, "SMS receiver start nahi ho saka. Official Passbook ka use karein.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openEpfoDialer() {
+        try {
+            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:9966044425")))
+            webView.evaluateJavascript("window.onEpfoDialerOpened && window.onEpfoDialerOpened()", null)
+        } catch (_: Exception) {
+            webView.evaluateJavascript("window.onEpfoSmsPermissionDenied && window.onEpfoSmsPermissionDenied()", null)
+            Toast.makeText(this, "Phone dialer open nahi hua", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == epfoSmsPermissionRequest) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted && pendingEpfoCall) {
+                registerEpfoSmsReceiver()
+                openEpfoDialer()
+            } else {
+                webView.evaluateJavascript("window.onEpfoSmsPermissionDenied && window.onEpfoSmsPermissionDenied()", null)
+            }
+            pendingEpfoCall = false
+        }
+    }
+
     private fun openExternal(uri: Uri) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -182,6 +274,10 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (epfoReceiverRegistered) {
+            try { unregisterReceiver(epfoSmsReceiver) } catch (_: Exception) {}
+            epfoReceiverRegistered = false
+        }
         if (this::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
