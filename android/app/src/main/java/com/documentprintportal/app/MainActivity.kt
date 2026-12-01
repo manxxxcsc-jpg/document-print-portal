@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.graphics.Color
+import android.view.WindowManager
 import android.os.Environment
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
@@ -25,6 +27,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Keep Android status/navigation bars visible above the app content.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        window.statusBarColor = Color.rgb(7, 27, 73)
+        window.navigationBarColor = Color.rgb(7, 27, 73)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = 0
         webView = WebView(this)
         setContentView(webView)
 
