@@ -68,8 +68,9 @@ footer{padding:20px;color:#71809c;font-size:12px}
 .content-grid{grid-template-columns:1fr}
 }
 @media(max-width:650px){
-.sidebar{display:none;width:264px}.sidebar.open{display:block}
+.sidebar{display:none;width:264px;left:auto;right:0;box-shadow:-8px 0 24px #061b4533}.sidebar.open{display:block}
 .topbar{left:0;padding:0 13px}.main{margin-left:0;padding:85px 12px 20px}
+.mobile-menu-button{position:absolute;right:13px;top:9px}.topbar>div:last-child{margin-left:auto;margin-right:52px}
 .mobile-menu{display:grid!important}
 .welcome{align-items:flex-start;flex-direction:column}
 .cards{gap:8px}.card{padding:13px}.stat-value{font-size:21px}
