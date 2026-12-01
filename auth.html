@@ -120,6 +120,9 @@ function setMode(value) {
 
  password.autocomplete = registering
   ? "new-password" : "current-password";
+ password.disabled = false;
+ password.required = true;
+ otp.required = false;
  loginTab.classList.toggle("active",!registering);
  registerTab.classList.toggle("active",registering);
 
