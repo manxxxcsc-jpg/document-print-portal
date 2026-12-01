@@ -230,7 +230,7 @@ function showPage(page){
  const selected=document.getElementById(page);if(selected)selected.classList.add("active");
  document.querySelectorAll(".sidebar button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
 }
-document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>{showPage(button.dataset.page);closeMoreMenu();}));
+document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>{showPage(button.dataset.page);closeMoreMenu();const target=button.dataset.scrollTo;if(target)setTimeout(()=>document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"}),80);}));
 function closeMoreMenu(){const menu=document.getElementById("moreMenu"),trigger=document.getElementById("moreMenuButton");if(menu)menu.classList.remove("open");if(trigger)trigger.setAttribute("aria-expanded","false");}
 document.getElementById("moreMenuButton").addEventListener("click",event=>{event.stopPropagation();const menu=document.getElementById("moreMenu"),open=menu.classList.toggle("open");event.currentTarget.setAttribute("aria-expanded",String(open));});
 document.addEventListener("click",event=>{if(!event.target.closest(".mobile-header-actions"))closeMoreMenu();});
