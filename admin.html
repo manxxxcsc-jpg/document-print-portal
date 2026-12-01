@@ -56,6 +56,9 @@ th{color:#71809c;background:#f8faff}
 .delete{background:#ffe8e8;color:#c22}
 .toggle{background:#e2f8ed;color:#07854a}
 .mobile-menu{display:none}
+.mobile-menu-button{width:42px;height:42px;margin-top:7px;padding:0!important;border:1px solid #ffffff70!important;border-radius:50%!important;background:#123b79!important;color:#fff!important;display:grid;place-items:center;box-shadow:0 3px 10px #0003}
+.mobile-menu-lines{width:18px;height:14px;display:flex;flex-direction:column;justify-content:space-between}
+.mobile-menu-lines i{display:block;width:18px;height:2px;border-radius:2px;background:#fff}
 .notice{padding:12px;border-radius:7px;background:#edf4ff;margin:10px 0;font-size:13px}
 a{color:#075bd0}
 footer{padding:20px;color:#71809c;font-size:12px}
@@ -112,7 +115,7 @@ footer{padding:20px;color:#71809c;font-size:12px}
  </aside>
 
  <header class="topbar">
-  <div><button class="mobile-menu" onclick="toggleMenu()">☰</button> &nbsp; Admin Dashboard</div>
+  <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu mobile-menu-button" type="button" onclick="toggleMenu()" aria-label="Open admin menu"><span class="mobile-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>Admin Dashboard</div>
   <div>Administrator &nbsp; ● Online &nbsp; <button onclick="adminLogout()">Logout</button></div>
  </header>
 
